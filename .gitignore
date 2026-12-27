@@ -1,0 +1,24 @@
+# GRID / Cloud9 hackathon data is licensed: never commit it or anything derived from it.
+*.zst
+*.jsonl
+*.parquet
+*.duckdb
+*.db
+*.csv
+series.csv
+meta/
+data/
+cache/
+derived/
+stl-hackathon-2026-grid-starter/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# IDE
+.idea/
+.vscode/

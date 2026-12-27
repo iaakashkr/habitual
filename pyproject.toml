@@ -1,0 +1,20 @@
+[project]
+name = "c9-scout"
+version = "0.1.0"
+description = "VALORANT tactical scouting for Cloud9 coaches: utility placement and Operator tendencies with evidence."
+requires-python = ">=3.12"
+dependencies = [
+    "zstandard>=0.23",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "duckdb>=1.1",
+    "matplotlib>=3.11.2",
+    "pillow>=13.0.0",
+    "scikit-learn>=1.10.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 110
