@@ -1,6 +1,7 @@
 """Record each app scene with Playwright (the app must be running on localhost:8501)."""
 
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -9,6 +10,8 @@ from playwright.sync_api import Page, sync_playwright
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
+VOICE = Path(os.environ.get("VOICE_DIR", OUT))
+EXT = os.environ.get("VOICE_EXT", "mp3")
 URL = "http://localhost:8501"
 W, H = 1600, 900
 
@@ -135,7 +138,7 @@ SCENES = {
 
 
 def main() -> None:
-    script = json.loads((HERE / "script.json").read_text(encoding="utf-8"))
+    script = json.loads((HERE / os.environ.get("SCRIPT", "script.json")).read_text(encoding="utf-8"))
     offsets = {}
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -149,7 +152,7 @@ def main() -> None:
             if seg["scene"] not in SCENES:
                 continue
             setup, play = SCENES[seg["scene"]]
-            d = duration(OUT / f"{seg['id']}.mp3") + 1.0
+            d = duration(VOICE / f"{seg['id']}.{EXT}") + 1.0
             ctx = browser.new_context(viewport={"width": W, "height": H}, record_video_dir=str(OUT / "raw"),
                                       record_video_size={"width": W, "height": H})
             t0 = time.monotonic()

@@ -1,0 +1,34 @@
+[
+  {"id": "s1_intro", "scene": "title", "sentences": [
+    "So, before every match, Cloud9's coaches spend hours watching match videos.",
+    "Basically, they want to know two things.",
+    "Where does the other team put its utility? And where does their Operator player sit?",
+    "C9 Scout answers both, from official match data, in seconds."]},
+  {"id": "s2_report", "scene": "report", "sentences": [
+    "Here's NRG on Lotus, on defense.",
+    "The map shows the setups they repeat the most.",
+    "See this one. Vyse's razorvine at C Main, in sixty-three percent of their defense rounds.",
+    "That's seventy-four out of a hundred and seventeen rounds, across eleven maps.",
+    "Every card shows how many rounds it's based on, who places it, when they place it, and a counter the coach can plan around."]},
+  {"id": "s3_utility", "scene": "utility", "sentences": [
+    "The Utility tab goes deeper.",
+    "You can filter by round time, say only the buy phase, and choose the utility you care about.",
+    "For every spot, you get the rounds, the rate, and the players behind it."]},
+  {"id": "s4_operator", "scene": "operator", "sentences": [
+    "Now the Operator tab. This is MIBR on Split, on defense.",
+    "Aspas has the Operator in almost half of their rounds.",
+    "In the first twenty seconds, he's mostly sitting at A Tower.",
+    "And this map shows where his Operator kills actually come from."]},
+  {"id": "s5_self", "scene": "self", "sentences": [
+    "Switch to self-scout, and the same thing runs on Cloud9.",
+    "So the coaches can see where we've become predictable, before our opponents notice it."]},
+  {"id": "s6_track", "scene": "track", "sentences": [
+    "But the big question is, does a past habit actually repeat?",
+    "So we tested it. For every team, we learned their spots from older maps only, and checked them on the next map.",
+    "Raw numbers overestimate habits, so C9 Scout adjusts each forecast when the sample is small.",
+    "Across almost fourteen thousand forecasts, when it said above eighty percent, it actually happened in eighty-nine percent of rounds.",
+    "That's about thirty percent better than guessing from the league average."]},
+  {"id": "s7_outro", "scene": "outro", "sentences": [
+    "And the data never leaves the coach's laptop.",
+    "Just pick the opponent, pick the map, and walk into the match already knowing their setups."]}
+]

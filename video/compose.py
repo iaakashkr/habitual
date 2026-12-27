@@ -1,6 +1,7 @@
 """Cut each recorded scene to its voiceover, add title/outro cards and burned-in subtitles, join them."""
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -8,12 +9,15 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
+VOICE = Path(os.environ.get("VOICE_DIR", OUT))
+EXT = os.environ.get("VOICE_EXT", "mp3")
+FINAL = os.environ.get("FINAL", "c9_scout_demo.mp4")
 W, H = 1600, 900
 BG, BLUE, TEXT, MUTED = "#0B1117", "#00AEEF", "#E8EDF2", "#8A99A8"
 FONT_DIR = Path("C:/Windows/Fonts")
 LEAD = 0.4  # seconds of picture before the voice starts
-SUB_STYLE = ("FontName=Segoe UI,FontSize=17,PrimaryColour=&H00F2EDE8,OutlineColour=&H00171100,"
-             "BackColour=&HA0171100,BorderStyle=4,Outline=0,Shadow=0,MarginV=28")
+SUB_STYLE = ("FontName=Segoe UI,FontSize=15,PrimaryColour=&H00FFFFFF,OutlineColour=&H40000000,"
+             "BackColour=&H40000000,BorderStyle=3,Outline=6,Shadow=0,MarginV=24")
 
 
 def font(bold: bool, size: int) -> ImageFont.FreeTypeFont:
@@ -65,7 +69,7 @@ def shift_srt(src: Path, dst: Path, offset: float) -> None:
 
 
 def main() -> None:
-    script = json.loads((HERE / "script.json").read_text(encoding="utf-8"))
+    script = json.loads((HERE / os.environ.get("SCRIPT", "script.json")).read_text(encoding="utf-8"))
     offsets = json.loads((OUT / "offsets.json").read_text(encoding="utf-8"))
     card(OUT / "title.png", "C9", "SCOUT", ["VALORANT pre-match scouting for Cloud9 coaches",
                                               "Utility placement and Operator tendencies, with the evidence behind them"])
@@ -74,24 +78,24 @@ def main() -> None:
     parts = []
     for seg in script:
         sid = seg["id"]
-        audio = OUT / f"{sid}.mp3"
+        audio = VOICE / f"{sid}.{EXT}"
         d = duration(audio) + LEAD + 0.6
-        shift_srt(OUT / f"{sid}.srt", OUT / f"{sid}_shift.srt", LEAD)
+        shift_srt(VOICE / f"{sid}.srt", OUT / f"{sid}_shift.srt", LEAD)
         subs = f"subtitles={sid}_shift.srt:force_style='{SUB_STYLE}'"
         if seg["scene"] in ("title", "outro"):
             video_in = ["-loop", "1", "-t", f"{d:.2f}", "-i", f"{seg['scene']}.png"]
         else:
             start = offsets[sid]["start"]
             video_in = ["-ss", f"{start:.2f}", "-t", f"{d:.2f}", "-i", f"{sid}.webm"]
-        run([*video_in, "-i", audio.name,
+        run([*video_in, "-i", str(audio),
              "-filter_complex", f"[0:v]scale={W}:{H},fps=30,format=yuv420p,{subs}[v];[1:a]adelay={int(LEAD * 1000)}|{int(LEAD * 1000)},apad[a]",
              "-map", "[v]", "-map", "[a]", "-t", f"{d:.2f}",
              "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
              f"part_{sid}.mp4"])
         parts.append(f"part_{sid}.mp4")
     (OUT / "parts.txt").write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
-    run(["-f", "concat", "-safe", "0", "-i", "parts.txt", "-c", "copy", "c9_scout_demo.mp4"])
-    print("video:", OUT / "c9_scout_demo.mp4", f"{duration(OUT / 'c9_scout_demo.mp4'):.1f}s")
+    run(["-f", "concat", "-safe", "0", "-i", "parts.txt", "-c", "copy", FINAL])
+    print("video:", OUT / FINAL, f"{duration(OUT / FINAL):.1f}s")
 
 
 if __name__ == "__main__":
