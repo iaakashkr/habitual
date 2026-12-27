@@ -50,6 +50,10 @@ st.markdown(
       .counter {font-size: 0.86rem; margin-top: 6px; color: #c9d4de;}
       .counter b {color: #E8EDF2;}
       .note {color: #8a99a8; font-size: 0.8rem;}
+      .stat {border-left: 2px solid #00AEEF; padding: 2px 0 2px 12px; margin-bottom: 12px;}
+      .stat .k {color: #8a99a8; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;}
+      .stat .v {font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums;}
+      .stat .d {color: #8a99a8; font-size: 0.82rem;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -94,6 +98,14 @@ def card(title: str, where: str, rate: float, evidence: str, counter: str, expec
               {forecast_html}
               <div class="counter"><b>Counter:</b> {html.escape(counter)}</div>
             </div>""",
+        unsafe_allow_html=True,
+    )
+
+
+def stat(col, label: str, value: str, detail: str = "") -> None:
+    col.markdown(
+        f'<div class="stat"><div class="k">{html.escape(label)}</div><div class="v">{html.escape(value)}</div>'
+        f'<div class="d">{html.escape(detail)}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -194,11 +206,11 @@ with tab_op:
     w_name = st.radio("Round time", ["0-20s", "20-40s", "40s+"], horizontal=True)
     op_w = operator_profile(team_id, map_name, side, window=TIME_WINDOWS[w_name])
     a, b, c = st.columns(3)
-    a.metric("Rounds with an Operator", f"{op_w.op_rounds}/{op_w.rounds_total}", f"{op_w.buy_rate:.0%} of non-pistol rounds", delta_color="off")
-    b.metric("Main holder", op_w.holders[0][0] if op_w.holders else "—",
-             f"{op_w.holders[0][1] / op_w.op_rounds:.0%} of those rounds" if op_w.holders else None, delta_color="off")
-    c.metric("Operator kills", len(op_w.kills),
-             f"median {op_w.kills['t'].median():.0f}s into the round" if len(op_w.kills) else None, delta_color="off")
+    stat(a, "Rounds with an Operator", f"{op_w.op_rounds}/{op_w.rounds_total}", f"{op_w.buy_rate:.0%} of non-pistol rounds")
+    stat(b, "Main holder", op_w.holders[0][0] if op_w.holders else "—",
+         f"{op_w.holders[0][1] / op_w.op_rounds:.0%} of those rounds" if op_w.holders else "")
+    stat(c, "Operator kills", str(len(op_w.kills)),
+         f"median {op_w.kills['t'].median():.0f}s into the round" if len(op_w.kills) else "")
     l2, r2 = st.columns(2, gap="large")
     with l2:
         st.markdown(f"**Where the Operator player stands ({w_name})**")
@@ -234,11 +246,11 @@ with tab_check:
                  [("forecast", "forecast"), ("raw", "predicted"), ("league", "baseline")]}
         strong = bt[bt["forecast"] >= 0.6]
         m1, m2, m3 = st.columns(3)
-        m1.metric("Forecasts checked", f"{len(bt):,}", f"{bt['team_id'].nunique()} teams, {bt['map'].nunique()} maps", delta_color="off")
-        m2.metric("Strong habits seen again", f"{(strong['observed'] > 0).mean():.0%}",
-                  f"{len(strong):,} forecasts of 60%+, seen in {strong['observed'].mean():.0%} of rounds on average", delta_color="off")
-        m3.metric("Error vs guessing from the league", f"{1 - brier['forecast'] / brier['league']:.0%} lower",
-                  f"raw past rate alone: {1 - brier['raw'] / brier['league']:.0%} lower", delta_color="off")
+        stat(m1, "Forecasts checked", f"{len(bt):,}", f"{bt['team_id'].nunique()} teams, {bt['map'].nunique()} maps")
+        stat(m2, "Strong habits seen again", f"{(strong['observed'] > 0).mean():.0%}",
+             f"{len(strong):,} forecasts of 60%+, seen in {strong['observed'].mean():.0%} of rounds on average")
+        stat(m3, "Error vs league guess", f"{1 - brier['forecast'] / brier['league']:.0%} lower",
+             f"raw past rate alone: {1 - brier['raw'] / brier['league']:.0%} lower")
         bins = pd.cut(bt["forecast"], [0, 0.2, 0.4, 0.6, 0.8, 1.0001], labels=["0–20%", "20–40%", "40–60%", "60–80%", "80–100%"], include_lowest=True)
         cal = bt.groupby(bins, observed=True).agg(Forecasts=("observed", "size"), Forecast=("forecast", "mean"),
                                                    **{"Seen next map": ("observed", "mean"), "Raw past rate": ("predicted", "mean")})

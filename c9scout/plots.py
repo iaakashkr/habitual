@@ -63,7 +63,6 @@ def points_figure(map_name: str, xy: np.ndarray, color: str = "#ff4655", name: s
     fig = base_figure(map_name, height)
     if len(xy):
         u, v = _uv(map_name, xy)
-        fig.add_trace(go.Histogram2dContour(x=u, y=v, colorscale="Reds", showscale=False, opacity=0.45,
-                                            contours=dict(coloring="heatmap"), ncontours=12, hoverinfo="skip"))
-        fig.add_trace(go.Scatter(x=u, y=v, mode="markers", marker=dict(size=6, color=color, opacity=0.7), name=name))
+        fig.add_trace(go.Scatter(x=u, y=v, mode="markers", name=name, hoverinfo="skip",
+                                 marker=dict(size=9, color=color, opacity=0.55, line=dict(color="white", width=0.5))))
     return fig

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "s1_intro",
+    "scene": "title",
+    "text": "Before every match, Cloud9's coaches spend hours scrubbing through VODs to answer two questions. Where does the other team put its utility? And where does its Operator player sit? C9 Scout answers both from official GRID match data, in seconds."
+  },
+  {
+    "id": "s2_report",
+    "scene": "report",
+    "text": "Here is NRG on Lotus, on defense. The map shows their most repeated setups. Vyse's razorvine at C Main, in sixty-three percent of their defense rounds. That's seventy-four out of a hundred and seventeen rounds, across eleven maps. Every card shows the sample size, a likely range, who places it and when, and a counter the coach can plan around."
+  },
+  {
+    "id": "s3_utility",
+    "scene": "utility",
+    "text": "The Utility tab goes deeper. Filter by round time, for example only the buy phase, and pick the utility you care about. Every spot lists its rounds, its rate, the likely range, and the players behind it."
+  },
+  {
+    "id": "s4_operator",
+    "scene": "operator",
+    "text": "The Operator tab profiles their sniper. MIBR on Split, on defense: aspas has an Operator in almost half of their rounds. In the first twenty seconds he most often sits at A Tower, and this map shows where his Operator kills actually come from."
+  },
+  {
+    "id": "s5_self",
+    "scene": "self",
+    "text": "Switch to self-scout, and the same analysis runs on Cloud9, so the coaches can see where we have become predictable before our opponents do."
+  },
+  {
+    "id": "s6_track",
+    "scene": "track",
+    "text": "But is a past habit a real habit? We tested it. For every team, we learned spots from earlier maps only, and checked them on the next map. Raw past rates overstate habits, so C9 Scout pulls each forecast toward the league average when the sample is small. Across almost fourteen thousand forecasts, the ones above eighty percent showed up in eighty-nine percent of rounds, with about thirty percent less error than guessing from the league."
+  },
+  {
+    "id": "s7_outro",
+    "scene": "outro",
+    "text": "C9 Scout runs on the official GRID data, which never leaves the coach's machine. Pick an opponent, pick a map, and walk into the match knowing their setups."
+  }
+]

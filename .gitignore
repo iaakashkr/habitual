@@ -22,3 +22,6 @@ __pycache__/
 # IDE
 .idea/
 .vscode/
+
+# generated video assets
+video/out/
