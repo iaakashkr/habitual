@@ -45,7 +45,7 @@ def pick(page: Page, label: str, text: str) -> None:
 
 
 def radio(page: Page, text: str) -> None:
-    page.locator('[data-testid="stSidebar"]').get_by_text(text, exact=True).first.click()
+    page.get_by_text(text, exact=True).first.click()
     settle(page)
 
 
@@ -62,11 +62,11 @@ def scroll(page: Page, total_px: int, seconds: float) -> None:
 
 
 def setup_report(page: Page) -> None:
-    radio(page, "Cloud9")
-    radio(page, "Opponent")
-    pick(page, "Opponent", "NRG")
+    pick(page, "Roster", "Cloud9")
+    pick(page, "Scouting", "Opponent")
+    pick(page, "Team", "NRG")
     pick(page, "Map", "Lotus")
-    radio(page, "Defense")
+    pick(page, "Side", "Defense")
 
 
 def play_report(page: Page, d: float) -> None:
@@ -92,11 +92,11 @@ def play_utility(page: Page, d: float) -> None:
 
 
 def setup_operator(page: Page) -> None:
-    radio(page, "Cloud9")
-    radio(page, "Opponent")
-    pick(page, "Opponent", "MIBR (1)")
+    pick(page, "Roster", "Cloud9")
+    pick(page, "Scouting", "Opponent")
+    pick(page, "Team", "MIBR (1)")
     pick(page, "Map", "Split")
-    radio(page, "Defense")
+    pick(page, "Side", "Defense")
     tab(page, "Operator")
 
 
@@ -107,9 +107,9 @@ def play_operator(page: Page, d: float) -> None:
 
 
 def setup_self(page: Page) -> None:
-    radio(page, "Cloud9")
-    radio(page, "Ourselves (self-scout)")
-    radio(page, "Defense")
+    pick(page, "Roster", "Cloud9")
+    pick(page, "Scouting", "Self-scout")
+    pick(page, "Side", "Defense")
 
 
 def play_self(page: Page, d: float) -> None:
