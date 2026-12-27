@@ -1,13 +1,13 @@
-"""Plain, light, information-first styling in the spirit of vlr.gg, Liquipedia and Stripe's docs:
+"""Plain, information-first styling on VALORANT navy in the spirit of vlr.gg, Liquipedia and Stripe's docs:
 system fonts, normal case, compact sizes, thin grey rules, one link-blue accent."""
 
-BG = "#FFFFFF"
-PANEL = "#F6F7F9"
-RULE = "#E3E6EA"
-TEXT = "#1F2430"
-MUTED = "#69707D"
-BLUE = "#0582B8"
-RED = "#C8102E"
+BG = "#0F1923"
+PANEL = "#1A242E"
+RULE = "#2C3A47"
+TEXT = "#ECE8E1"
+MUTED = "#9AA3AB"
+BLUE = "#FF4655"
+RED = "#FF4655"
 MAP_BG = BG
 
 CSS = f"""
@@ -37,6 +37,8 @@ div[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-in
 .fact .k {{ font-size: 12px; color: {MUTED}; }}
 .fact .v {{ font-size: 18px; font-weight: 600; color: {TEXT}; font-variant-numeric: tabular-nums; }}
 
+[data-baseweb="tag"] {{ background: {RULE} !important; color: {TEXT} !important; }}
+[data-baseweb="tag"] span, [data-baseweb="tag"] svg {{ color: {TEXT} !important; fill: {TEXT} !important; }}
 [data-testid="stWidgetLabel"] p {{ font-size: 12px !important; color: {MUTED} !important; }}
 
 [data-testid="stTab"] p {{ font-size: 14px !important; color: {MUTED}; }}
