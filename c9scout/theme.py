@@ -1,96 +1,74 @@
-"""Visual language: dark navy, warm off-white, Cloud9 blue, one red for the opponent's threats.
-Condensed uppercase display type, square corners, thin rules, lots of space."""
+"""Plain, light, information-first styling in the spirit of vlr.gg, Liquipedia and Stripe's docs:
+system fonts, normal case, compact sizes, thin grey rules, one link-blue accent."""
 
-NAVY = "#0F1923"
-PANEL = "#16212C"
-RULE = "#263340"
-CREAM = "#ECE8E1"
-MUTED = "#8B97A2"
-BLUE = "#00AEEF"
-RED = "#FF4655"
+BG = "#FFFFFF"
+PANEL = "#F6F7F9"
+RULE = "#E3E6EA"
+TEXT = "#1F2430"
+MUTED = "#69707D"
+BLUE = "#0582B8"
+RED = "#C8102E"
+MAP_BG = BG
 
 CSS = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
-
-html, body, [data-testid="stAppViewContainer"], .stApp {{ background: {NAVY}; color: {CREAM}; }}
-html, body, p, div, span, label, input, li, td, th {{ font-family: 'Inter', 'Segoe UI', sans-serif; }}
+html, body, [data-testid="stAppViewContainer"], .stApp {{ background: {BG}; color: {TEXT}; }}
+html, body, p, div, span, label, input, li, td, th, button {{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }}
 #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"],
 [data-testid="stSidebar"], [data-testid="collapsedControl"] {{ display: none !important; }}
-.block-container {{ padding: 1.4rem 3rem 3rem; max-width: 1480px; }}
+.block-container {{ padding: 1rem 2.5rem 2.5rem; max-width: 1360px; }}
 
-/* top bar */
-.topbar {{ display: flex; justify-content: space-between; align-items: center;
-          border-bottom: 1px solid {RULE}; padding-bottom: 14px; margin-bottom: 18px; }}
-.brand {{ font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px;
-         letter-spacing: 0.12em; color: {CREAM}; }}
-.brand b {{ color: {BLUE}; font-weight: 700; }}
-.crumbs {{ font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; }}
+.topbar {{ display: flex; justify-content: space-between; align-items: baseline;
+          border-bottom: 1px solid {RULE}; padding-bottom: 10px; margin-bottom: 14px; }}
+.brand {{ font-weight: 700; font-size: 17px; color: {TEXT}; }}
+.brand b {{ color: {BLUE}; }}
+.crumbs {{ font-size: 13px; color: {MUTED}; }}
 
-/* hero */
-.eyebrow {{ font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: {BLUE}; margin: 6px 0 2px; }}
-.herowrap {{ display: flex; justify-content: space-between; align-items: flex-end; margin: 4px 0 18px; }}
-.hero {{ font-family: 'Barlow Condensed', sans-serif !important; font-weight: 700; font-size: 58px; line-height: 0.95;
-        text-transform: uppercase; letter-spacing: 0.01em; color: {CREAM}; margin: 0; }}
-.hero-sub {{ font-family: 'Barlow Condensed', sans-serif; font-size: 22px; letter-spacing: 0.06em;
-            text-transform: uppercase; color: {MUTED}; margin: 4px 0 6px; }}
-.facts {{ display: flex; gap: 40px; margin: 0; }}
-.fact .k {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; }}
+.herowrap {{ display: flex; justify-content: space-between; align-items: flex-end; margin: 6px 0 10px; }}
+.eyebrow {{ font-size: 12px; color: {MUTED}; margin-bottom: 2px; }}
+.hero {{ font-size: 24px; font-weight: 600; color: {TEXT}; line-height: 1.25; }}
+.hero-sub {{ font-size: 14px; color: {MUTED}; }}
+.facts {{ display: flex; gap: 28px; }}
 .fact {{ text-align: right; }}
-.fact .v {{ font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 600; color: {CREAM}; line-height: 1.1; }}
+.fact .k {{ font-size: 12px; color: {MUTED}; }}
+.fact .v {{ font-size: 18px; font-weight: 600; color: {TEXT}; font-variant-numeric: tabular-nums; }}
 
-/* widgets */
-[data-testid="stWidgetLabel"] p {{ font-size: 11px !important; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED} !important; }}
-div[data-baseweb="select"] > div, .stNumberInput input, div[role="combobox"] {{ border-radius: 0 !important; }}
-.stRadio [role="radiogroup"] label p {{ font-size: 14px; }}
-[data-baseweb="tag"], [data-testid="stMultiSelect"] span[role="option"] {{ background: {RULE} !important; color: {CREAM} !important; border-radius: 0 !important; }}
+[data-testid="stWidgetLabel"] p {{ font-size: 12px !important; color: {MUTED} !important; }}
 
-/* tabs */
-.stTabs [data-baseweb="tab-list"] {{ gap: 32px; border-bottom: 1px solid {RULE}; }}
-.stTabs [data-baseweb="tab"] {{ padding: 10px 0; background: transparent; }}
-[data-testid="stTab"] p {{ font-family: 'Barlow Condensed', sans-serif !important;
-    font-size: 19px !important; letter-spacing: 0.1em; text-transform: uppercase; color: {MUTED}; }}
-[data-testid="stTab"][aria-selected="true"] p {{ color: {CREAM} !important; }}
-[data-testid="stTab"] {{ margin-right: 28px; }}
+[data-testid="stTab"] p {{ font-size: 14px !important; color: {MUTED}; }}
+[data-testid="stTab"][aria-selected="true"] p {{ color: {TEXT} !important; font-weight: 600; }}
+[data-testid="stTab"] {{ margin-right: 18px; }}
 .react-aria-SelectionIndicator {{ background: {BLUE} !important; height: 2px !important; }}
-.stTabs [data-baseweb="tab-highlight"] {{ background: {BLUE}; height: 2px; }}
-.stTabs [data-baseweb="tab-border"] {{ display: none; }}
 
-/* section titles */
-.section {{ font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: 0.1em;
-           text-transform: uppercase; color: {CREAM}; border-bottom: 1px solid {RULE}; padding-bottom: 8px; margin: 28px 0 14px; }}
+.section {{ font-size: 15px; font-weight: 600; color: {TEXT}; border-bottom: 1px solid {RULE};
+           padding-bottom: 6px; margin: 18px 0 8px; }}
 
-/* tendency rows */
-.row {{ display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 0 14px 14px;
-       border-left: 2px solid {RED}; margin-bottom: 14px; background: linear-gradient(90deg, {PANEL}, transparent 70%); }}
-.row .what {{ font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 21px; letter-spacing: 0.04em;
-             text-transform: uppercase; color: {CREAM}; }}
+.row {{ display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid {RULE}; }}
+.row .what {{ font-size: 14px; font-weight: 600; color: {TEXT}; }}
 .row .where {{ font-size: 13px; color: {MUTED}; }}
-.row .num {{ font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: {CREAM};
-            text-align: right; grid-row: span 2; padding-right: 14px; }}
-.row .num small {{ display: block; font-size: 11px; font-family: 'Inter'; letter-spacing: 0.12em; color: {MUTED}; font-weight: 500; }}
-.row .detail {{ grid-column: 1 / -1; font-size: 12.5px; color: {MUTED}; padding-right: 14px; }}
-.row .counter {{ grid-column: 1 / -1; font-size: 13px; color: {CREAM}; padding-right: 14px; opacity: 0.9; }}
-.row .counter span {{ color: {BLUE}; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin-right: 6px; }}
-.row.op {{ border-left-color: {BLUE}; }}
+.row .num {{ font-size: 20px; font-weight: 600; color: {TEXT}; text-align: right; grid-row: span 2;
+            font-variant-numeric: tabular-nums; }}
+.row .num small {{ display: block; font-size: 11px; color: {MUTED}; font-weight: 400; }}
+.row .detail {{ grid-column: 1 / -1; font-size: 12px; color: {MUTED}; }}
+.row .counter {{ grid-column: 1 / -1; font-size: 13px; color: {TEXT}; }}
+.row .counter span {{ color: {MUTED}; margin-right: 4px; }}
+.row .counter span::after {{ content: ":"; }}
 
-/* stats */
-.stat {{ border-top: 1px solid {RULE}; padding-top: 10px; }}
-.stat .k {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; }}
-.stat .v {{ font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 44px; line-height: 1.05; color: {CREAM}; }}
-.stat .d {{ font-size: 12.5px; color: {MUTED}; }}
+.stat {{ background: {PANEL}; border: 1px solid {RULE}; padding: 10px 12px; }}
+.stat .k {{ font-size: 12px; color: {MUTED}; }}
+.stat .v {{ font-size: 22px; font-weight: 600; color: {TEXT}; font-variant-numeric: tabular-nums; }}
+.stat .d {{ font-size: 12px; color: {MUTED}; }}
 
-/* tables */
-table.t {{ width: 100%; border-collapse: collapse; font-size: 13.5px; border: none !important; }}
-table.t th, table.t td {{ border-left: none !important; border-right: none !important; border-top: none !important; background: transparent !important; }}
-table.t th {{ text-align: left; font-weight: 500; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-             color: {MUTED}; border-bottom: 1px solid {RULE}; padding: 8px 10px 8px 0; }}
-table.t td {{ border-bottom: 1px solid {RULE}; padding: 9px 10px 9px 0; color: {CREAM}; }}
-table.t td.n {{ font-variant-numeric: tabular-nums; text-align: right; }}
-table.t th.n {{ text-align: right; }}
+table.t {{ width: 100%; border-collapse: collapse; font-size: 13px; border: 1px solid {RULE} !important; }}
+table.t th, table.t td {{ border-left: none !important; border-right: none !important; border-top: none !important; }}
+table.t th {{ text-align: left; font-weight: 600; font-size: 12px; color: {TEXT}; background: {PANEL} !important;
+             border-bottom: 1px solid {RULE}; padding: 7px 10px; }}
+table.t td {{ border-bottom: 1px solid {RULE}; padding: 7px 10px; color: {TEXT}; background: {BG} !important; }}
+table.t td.n, table.t th.n {{ text-align: right; font-variant-numeric: tabular-nums; }}
 
 .note {{ font-size: 12px; color: {MUTED}; line-height: 1.5; }}
-.prose {{ font-size: 15px; color: {CREAM}; max-width: 820px; line-height: 1.6; }}
-.footer {{ border-top: 1px solid {RULE}; margin-top: 36px; padding-top: 12px; font-size: 11px; color: {MUTED}; }}
+.prose {{ font-size: 14px; color: {TEXT}; max-width: 820px; line-height: 1.55; }}
+.footer {{ border-top: 1px solid {RULE}; margin-top: 28px; padding-top: 10px; font-size: 11px; color: {MUTED}; }}
 </style>
 """

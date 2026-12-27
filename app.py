@@ -67,7 +67,7 @@ def section(title: str) -> None:
 
 
 def tendency(what: str, where: str, rate: float, nxt: float | None, detail: str, counter: str, kind: str = "") -> None:
-    nxt_html = f"<small>NEXT MAP {nxt:.0%}</small>" if nxt is not None else "<small>OF ROUNDS</small>"
+    nxt_html = f"<small>next map {nxt:.0%}</small>" if nxt is not None else "<small>of rounds</small>"
     html(f"""<div class="row {kind}">
         <div><div class="what">{escape(what)}</div><div class="where">{escape(where)}</div></div>
         <div class="num">{rate:.0%}{nxt_html}</div>
@@ -98,7 +98,7 @@ def evidence(s: Spot) -> str:
 
 
 # ---------- top bar + filters ----------
-html('<div class="topbar"><div class="brand">C9 <b>SCOUT</b></div>'
+html('<div class="topbar"><div class="brand">C9 <b>Scout</b></div>'
      '<div class="crumbs">VALORANT pre-match scouting · official GRID data</div></div>')
 apps = appearances()
 f1, f2, f3, f4, f5 = st.columns([1.1, 1.3, 2.2, 1.6, 1.2], gap="medium")
@@ -125,7 +125,7 @@ latest = f"{team_r['map_date'].max():%d %b %Y}" if len(team_r) else "—"
 
 html(f'<div class="herowrap"><div><div class="eyebrow">{"Self-scout" if mode == "Self-scout" else "Opponent report"}</div>'
      f'<div class="hero">{escape(tname)}</div>'
-     f'<div class="hero-sub">{escape(map_name)} — {SIDE_LABEL[side]}</div></div>'
+     f'<div class="hero-sub">{escape(map_name.title())} · {SIDE_LABEL[side]}</div></div>'
      f'<div class="facts"><div class="fact"><div class="k">Rounds</div><div class="v">{len(team_r)}</div></div>'
      f'<div class="fact"><div class="k">Maps</div><div class="v">{n_maps}</div></div>'
      f'<div class="fact"><div class="k">Latest map</div><div class="v">{latest}</div></div></div></div>')
@@ -140,7 +140,7 @@ with tab_report:
     op = operator_profile(team_id, map_name, side)
     left, right = st.columns([1.35, 1], gap="large")
     with left:
-        st.plotly_chart(spots_figure(map_name, spots[:6], show_points=False), use_container_width=True, key="report_map")
+        st.plotly_chart(spots_figure(map_name, spots[:6], show_points=False), width="stretch", key="report_map")
     with right:
         section("Repeated setups")
         if not spots and not op.op_rounds:
@@ -166,7 +166,7 @@ with tab_util:
     spots_u = utility_spots(team_id, map_name, side, set(chosen) or None, TIME_WINDOWS.get(window_name), min_rate=min_rate)
     m, t = st.columns([1.35, 1], gap="large")
     with m:
-        st.plotly_chart(spots_figure(map_name, spots_u[:8]), use_container_width=True, key="utility_map")
+        st.plotly_chart(spots_figure(map_name, spots_u[:8]), width="stretch", key="utility_map")
     with t:
         section("Spots")
         if spots_u:
@@ -192,11 +192,11 @@ with tab_op:
     l2, r2 = st.columns(2, gap="large")
     with l2:
         section(f"Where they hold · {w_name}")
-        st.plotly_chart(spots_figure(map_name, op_w.spots[:5], height=500), use_container_width=True, key="op_spots")
+        st.plotly_chart(spots_figure(map_name, op_w.spots[:5], height=500), width="stretch", key="op_spots")
     with r2:
         section("Where their Operator kills come from")
         st.plotly_chart(points_figure(map_name, op_w.kills[["kx", "ky"]].dropna().to_numpy(), name="Operator kill", height=500),
-                        use_container_width=True, key="op_kills")
+                        width="stretch", key="op_kills")
     if op_w.spots:
         table_html([{"Player": s.label, "Location": s.callout, "Operator rounds": f"{s.rounds_with}/{s.rounds_total}",
                      "Share": f"{s.rate:.0%}"} for s in op_w.spots[:5]], numeric={"Operator rounds", "Share"})
