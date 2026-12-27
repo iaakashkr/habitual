@@ -53,7 +53,8 @@ def table(name: str) -> pd.DataFrame:
     df = pd.read_parquet(DERIVED / f"{name}.parquet")
     if "t" in df.columns:
         df = df[(df["t"] > -90) & (df["t"] < 150)]
-    return df.merge(games()[["game_id", "map", "started_at"]], on="game_id", how="inner")
+    maps = games()[["game_id", "map", "started_at"]].rename(columns={"started_at": "map_date"})
+    return df.merge(maps, on="game_id", how="inner")
 
 
 def team_rounds(team_id: str, map_name: str, side: str) -> pd.DataFrame:
@@ -150,6 +151,88 @@ def utility_spots(
                 median_t=float(pts["t"].median()), points=pts[["x", "y"]].to_numpy(),
             ))
     return sorted(spots, key=lambda s: s.rate, reverse=True)
+
+
+PISTOL_ROUNDS = {1, 13}
+
+
+@dataclass
+class OperatorProfile:
+    map: str
+    side: str
+    rounds_total: int
+    op_rounds: int
+    holders: list[tuple[str, int]]  # (player name, rounds holding the Operator)
+    spots: list[Spot]
+    kills: pd.DataFrame
+
+    @property
+    def buy_rate(self) -> float:
+        return self.op_rounds / self.rounds_total if self.rounds_total else 0.0
+
+    def sentences(self, team: str) -> list[str]:
+        if not self.op_rounds:
+            return [f"{team} did not buy an Operator on {self.side} {self.map.title()} in this sample."]
+        lo, hi = wilson(self.op_rounds, self.rounds_total)
+        main, n = self.holders[0]
+        out = [
+            f"{team} has an Operator in {self.buy_rate:.0%} of non-pistol {self.side} rounds on "
+            f"{self.map.title()} ({self.op_rounds}/{self.rounds_total}; likely range {lo:.0%}-{hi:.0%}). "
+            f"Main holder: {main} ({n / self.op_rounds:.0%} of those rounds)."
+        ]
+        for s in self.spots[:3]:
+            lo, hi = s.ci
+            out.append(
+                f"{s.label} holds {s.callout} in {s.rate:.0%} of Operator rounds ({s.rounds_with}/{s.rounds_total}; "
+                f"{lo:.0%}-{hi:.0%})."
+            )
+        return out
+
+
+def operator_profile(
+    team_id: str, map_name: str, side: str, window: tuple[float, float] = (0, 20),
+    games_ids: set[str] | None = None,
+) -> OperatorProfile:
+    rounds = team_rounds(team_id, map_name, side)
+    rounds = rounds[~rounds["round"].isin(PISTOL_ROUNDS)]
+    if games_ids is not None:
+        rounds = rounds[rounds["game_id"].isin(games_ids)]
+    keys = rounds.set_index(["game_id", "round"]).index
+    pr = table("player_rounds")
+    pr = pr[(pr["team_id"] == team_id) & pr["has_operator"]].drop_duplicates(["game_id", "round", "player_id"])
+    pr = pr[pr.set_index(["game_id", "round"]).index.isin(keys)]
+    op_round_keys = pr[["game_id", "round"]].drop_duplicates()
+    names = table_player_names()
+    holders = pr["player_id"].map(names).value_counts()
+    pos = table("op_positions")
+    pos = pos.merge(pr[["game_id", "round", "player_id"]], on=["game_id", "round", "player_id"])
+    pos = pos[(pos["t"] >= window[0]) & (pos["t"] < window[1])]
+    info = get_map(map_name)
+    spots: list[Spot] = []
+    n_op = len(op_round_keys)
+    if not pos.empty and n_op:
+        # One point per round and player: where they spent the window (median position).
+        per_round = pos.groupby(["game_id", "round", "player_id"])[["x", "y"]].median().reset_index()
+        labels = DBSCAN(eps=450, min_samples=max(3, int(0.08 * n_op))).fit_predict(per_round[["x", "y"]].to_numpy())
+        per_round["cluster"] = labels
+        for _, pts in per_round[per_round["cluster"] >= 0].groupby("cluster"):
+            k = pts[["game_id", "round"]].drop_duplicates().shape[0]
+            cx, cy = pts["x"].median(), pts["y"].median()
+            top = pts["player_id"].map(names).value_counts().head(2)
+            spots.append(Spot(
+                map=map_name, side=side, label=top.index[0], callout=info.callout(cx, cy), x=cx, y=cy,
+                rounds_with=k, rounds_total=n_op, games=pts["game_id"].nunique(),
+                players=", ".join(f"{p} ({n})" for p, n in top.items()), median_t=float(sum(window) / 2),
+                points=pts[["x", "y"]].to_numpy(),
+            ))
+        spots.sort(key=lambda s: s.rate, reverse=True)
+    k = table("kills")
+    k = k[(k["killer_team_id"] == team_id) & (k["map"] == map_name) & (k["weapon"] == "operator")]
+    k = k[k.set_index(["game_id", "round"]).index.isin(keys)]
+    return OperatorProfile(
+        map=map_name, side=side, rounds_total=len(rounds), op_rounds=n_op,
+        holders=list(holders.items()), spots=spots, kills=k,
+    )
 
 
 @lru_cache(maxsize=1)

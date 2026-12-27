@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 import pandas as pd
+import pyarrow.parquet  # noqa: F401  (fail at start, not after the whole run, if parquet support is broken)
 import zstandard
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,6 +96,7 @@ def parse_series(series_id: str, feed: str, supplement: str | None) -> dict[str,
                 round_start = None
                 holders = set()
                 player_info = {}
+                last_pos_t = {}
                 rounds[(cur_game, cur_round)] = {
                     "series_id": series_id, "game_id": cur_game, "round": cur_round,
                     "started_at": t_env, "action_start": None, "ended_at": None,
@@ -248,7 +250,8 @@ def main(limit: int | None = None) -> None:
         rows = rows[-limit:]
     tables: dict[str, list[dict]] = defaultdict(list)
     failures = []
-    with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1)) as pool:
+    workers = int(os.environ.get("ETL_WORKERS", max(1, (os.cpu_count() or 2) // 2)))
+    with ProcessPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(_work, r): r["series_id"] for r in rows}
         for i, fut in enumerate(as_completed(futures), 1):
             try:
