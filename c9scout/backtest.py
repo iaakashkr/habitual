@@ -12,9 +12,8 @@ import sys
 
 import pandas as pd
 
-from c9scout.analysis import DERIVED, PLACEABLE, games, table, team_rounds, utility_spots
+from c9scout.analysis import DERIVED, PLACEABLE, REPEAT_RADIUS_CM, games, table, team_rounds, utility_spots
 
-REPEAT_RADIUS_CM = 500
 MIN_TRAIN_MAPS = 2
 
 
@@ -59,7 +58,7 @@ def run(max_cases: int | None = None) -> pd.DataFrame:
                     ability = label_to_ability[s.label]
                     rows.append({
                         "team_id": team_id, "map": map_name, "side": side, "spot": f"{s.label} @ {s.callout}",
-                        "train_maps": i, "train_rounds": s.rounds_total, "predicted": s.rate,
+                        "train_maps": i, "train_rounds": s.rounds_total, "predicted": s.rate, "forecast": s.expected,
                         "observed": _rate_near(team_casts, test_rounds, ability, s.x, s.y),
                         "baseline": _rate_near(other_casts, other_rounds, ability, s.x, s.y),
                         "test_rounds": len(test_rounds),

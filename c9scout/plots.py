@@ -29,8 +29,11 @@ def base_figure(map_name: str, height: int = 620) -> go.Figure:
                               sizing="stretch", layer="below", opacity=0.9))
     fig.update_xaxes(range=[0, 1], visible=False, constrain="domain")
     fig.update_yaxes(range=[1, 0], visible=False, scaleanchor="x")
-    fig.update_layout(height=height, margin=dict(l=0, r=0, t=0, b=0), plot_bgcolor="#0f1923",
-                      paper_bgcolor="#0f1923", legend=dict(font=dict(color="white"), bgcolor="rgba(0,0,0,0.4)"))
+    fig.update_layout(
+        height=height, margin=dict(l=0, r=0, t=0, b=0), plot_bgcolor="#0B1117", paper_bgcolor="#0B1117",
+        legend=dict(font=dict(color="#c9d4de", size=12), bgcolor="rgba(0,0,0,0)", orientation="h",
+                    yanchor="top", y=-0.02, xanchor="left", x=0),
+    )
     return fig
 
 
@@ -46,10 +49,10 @@ def spots_figure(map_name: str, spots: Sequence[Spot], show_points: bool = True,
         if len(cu):
             lo, hi = s.ci
             fig.add_trace(go.Scatter(
-                x=cu, y=cv, mode="markers+text", text=[f"{s.rate:.0%}"], textposition="top center",
-                textfont=dict(color="white", size=13),
+                x=cu, y=cv, mode="markers+text", text=[f"{s.rate:.0%}"], textposition="middle right",
+                textfont=dict(color="white", size=12),
                 marker=dict(size=14 + 30 * s.rate, color=color, line=dict(color="white", width=2), opacity=0.85),
-                name=f"{s.label} @ {s.callout}: {s.rate:.0%}",
+                name=f"{s.label}, {s.callout} ({s.rate:.0%})",
                 hovertemplate=(f"<b>{s.label}</b> at {s.callout}<br>{s.rounds_with}/{s.rounds_total} rounds "
                                f"({lo:.0%}-{hi:.0%})<br>{s.games} maps · {s.players}<extra></extra>"),
             ))

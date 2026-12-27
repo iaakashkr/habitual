@@ -32,6 +32,18 @@ TIME_WINDOWS = {
     "setup (buy phase)": (-60, 0), "0-20s": (0, 20), "20-40s": (20, 40), "40s+": (40, 150),
 }
 CLUSTER_RADIUS_CM = 350
+REPEAT_RADIUS_CM = 500
+# Small samples overstate habits. The forecast for the next map pulls a team's rate toward the
+# league rate at the same spot: (k + PRIOR_ROUNDS * league) / (n + PRIOR_ROUNDS), then blends
+# TEAM_WEIGHT of that with the league rate. Both were fitted on the backtest (c9scout/backtest.py).
+PRIOR_ROUNDS = 10
+TEAM_WEIGHT = 0.7
+
+
+def forecast(k: int, n: int, league: float) -> float:
+    if n == 0:
+        return league
+    return TEAM_WEIGHT * (k + PRIOR_ROUNDS * league) / (n + PRIOR_ROUNDS) + (1 - TEAM_WEIGHT) * league
 
 
 @lru_cache(maxsize=1)
@@ -88,6 +100,12 @@ class Spot:
     players: str
     median_t: float
     points: np.ndarray
+    league: float = 0.0  # how often other teams use this utility at this spot
+
+    @property
+    def expected(self) -> float:
+        """Forecast share of rounds for the team's next map here."""
+        return forecast(self.rounds_with, self.rounds_total, self.league)
 
     @property
     def rate(self) -> float:
@@ -102,7 +120,8 @@ class Spot:
         return (
             f"{team} sets {self.label} at {self.callout or 'this spot'} on {self.map.title()} "
             f"in {self.rate:.0%} of {self.side} rounds ({self.rounds_with}/{self.rounds_total} rounds, "
-            f"{self.games} maps; likely range {lo:.0%}-{hi:.0%}), usually {_when(self.median_t)}."
+            f"{self.games} maps; likely range {lo:.0%}-{hi:.0%}), usually {_when(self.median_t)}. "
+            f"Forecast for the next map: {self.expected:.0%} (league average here: {self.league:.0%})."
         )
 
 
@@ -110,6 +129,28 @@ def _when(t: float) -> str:
     if t < 0:
         return "during the buy phase"
     return f"about {t:.0f}s into the round"
+
+
+@lru_cache(maxsize=64)
+def _league(map_name: str, side: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """All teams' placeable casts and rounds on one map and side."""
+    c = table("casts")
+    c = c[(c["map"] == map_name) & (c["side"] == side) & c["ability"].isin(PLACEABLE)]
+    r = table("rounds")
+    col = "def_team_id" if side == "defender" else "atk_team_id"
+    r = r[r["map"] == map_name][["game_id", "round", col]].rename(columns={col: "team_id"})
+    return c[["game_id", "round", "team_id", "ability", "x", "y"]], r
+
+
+def league_rate(exclude_team: str, map_name: str, side: str, ability: str, x: float, y: float) -> float:
+    """Share of other teams' rounds with this ability used within REPEAT_RADIUS_CM of (x, y)."""
+    casts, rounds = _league(map_name, side)
+    rounds = rounds[rounds["team_id"] != exclude_team]
+    if rounds.empty:
+        return 0.0
+    near = casts[(casts["team_id"] != exclude_team) & (casts["ability"] == ability)
+                 & ((casts["x"] - x) ** 2 + (casts["y"] - y) ** 2 <= REPEAT_RADIUS_CM**2)]
+    return near[["game_id", "round"]].drop_duplicates().shape[0] / len(rounds)
 
 
 def utility_spots(
@@ -149,6 +190,7 @@ def utility_spots(
                 games=pts["game_id"].nunique(),
                 players=", ".join(f"{p} ({n})" for p, n in top_players.items()),
                 median_t=float(pts["t"].median()), points=pts[["x", "y"]].to_numpy(),
+                league=league_rate(team_id, map_name, side, ability, cx, cy),
             ))
     return sorted(spots, key=lambda s: s.rate, reverse=True)
 
