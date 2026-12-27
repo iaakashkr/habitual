@@ -43,7 +43,7 @@ def spots_figure(map_name: str, spots: Sequence[Spot], show_points: bool = True,
         color = PALETTE[i % len(PALETTE)]
         if show_points and len(s.points):
             u, v = _uv(map_name, s.points)
-            fig.add_trace(go.Scatter(x=u, y=v, mode="markers", marker=dict(size=5, color=color, opacity=0.35),
+            fig.add_trace(go.Scatter(x=u, y=v, mode="markers", marker=dict(size=5, color=color, opacity=0.35, symbol="square"),
                                      hoverinfo="skip", showlegend=False))
         cu, cv = _uv(map_name, np.array([[s.x, s.y]]))
         if len(cu):
@@ -51,7 +51,7 @@ def spots_figure(map_name: str, spots: Sequence[Spot], show_points: bool = True,
             fig.add_trace(go.Scatter(
                 x=cu, y=cv, mode="markers+text", text=[f"{s.rate:.0%}"], textposition="middle right",
                 textfont=dict(color="#1F2430", size=12, family="Segoe UI, Roboto, Arial"),
-                marker=dict(size=10 + 22 * s.rate, color=color, line=dict(color="white", width=1.5), opacity=0.9),
+                marker=dict(size=10 + 20 * s.rate, color=color, line=dict(color="white", width=1.5), opacity=0.9, symbol="square"),
                 name=f"{s.label}, {s.callout} ({s.rate:.0%})",
                 hovertemplate=(f"<b>{s.label}</b> at {s.callout}<br>{s.rounds_with}/{s.rounds_total} rounds "
                                f"({lo:.0%}-{hi:.0%})<br>{s.games} maps · {s.players}<extra></extra>"),
@@ -64,5 +64,5 @@ def points_figure(map_name: str, xy: np.ndarray, color: str = "#d62728", name: s
     if len(xy):
         u, v = _uv(map_name, xy)
         fig.add_trace(go.Scatter(x=u, y=v, mode="markers", name=name, hoverinfo="skip",
-                                 marker=dict(size=7, color=color, opacity=0.6, line=dict(color="white", width=0.5))))
+                                 marker=dict(size=7, color=color, opacity=0.6, line=dict(color="white", width=0.5), symbol="square")))
     return fig

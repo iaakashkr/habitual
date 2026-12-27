@@ -26,7 +26,7 @@ from c9scout.counters import counter_for, operator_counter
 from c9scout.plots import points_figure, spots_figure
 from c9scout.theme import CSS
 
-st.set_page_config(page_title="C9 Scout", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="C9 Scout", page_icon="assets/favicon.png", layout="wide", initial_sidebar_state="collapsed")
 st.markdown(CSS, unsafe_allow_html=True)
 
 CLOUD9 = {"79": "Cloud9", "3429": "Cloud9 GC"}
@@ -181,7 +181,7 @@ with tab_util:
 
 # ---------- operator ----------
 with tab_op:
-    w_name = st.radio("Round time", ["0-20s", "20-40s", "40s+"], horizontal=True)
+    w_name = st.columns([1, 4])[0].selectbox("Round time", ["0-20s", "20-40s", "40s+"], key="op_window")
     op_w = operator_profile(team_id, map_name, side, window=TIME_WINDOWS[w_name])
     a, b, c = st.columns(3, gap="large")
     stat(a, "Rounds with an Operator", f"{op_w.op_rounds}/{op_w.rounds_total}", f"{op_w.buy_rate:.0%} of non-pistol rounds")

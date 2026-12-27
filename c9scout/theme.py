@@ -17,6 +17,9 @@ html, body, p, div, span, label, input, li, td, th, button {{
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }}
 #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"],
 [data-testid="stSidebar"], [data-testid="collapsedControl"] {{ display: none !important; }}
+*, *::before, *::after {{ border-radius: 0 !important; }}
+div[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"], input, button, [data-testid="stNumberInputContainer"] {{
+  border-radius: 0 !important; box-shadow: none !important; }}
 .block-container {{ padding: 1rem 2.5rem 2.5rem; max-width: 1360px; }}
 
 .topbar {{ display: flex; justify-content: space-between; align-items: baseline;
