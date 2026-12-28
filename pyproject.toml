@@ -5,6 +5,7 @@ description = "VALORANT tactical scouting for Cloud9 coaches: utility placement 
 requires-python = ">=3.12"
 dependencies = [
     "zstandard>=0.23",
+    "numpy>=1.26",
     "pandas>=2.2",
     "pyarrow>=17",
     "duckdb>=1.1",
@@ -17,6 +18,8 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]
+# Demo video tooling (video/). Voice cloning (video/clone_voice.py) needs its own pinned env, see the script docstring.
+video = ["edge-tts>=7", "playwright>=1.48", "faster-whisper>=1.1"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

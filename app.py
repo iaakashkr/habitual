@@ -215,7 +215,7 @@ with tab_check:
     if bt.empty:
         html('<p class="note">Run <code>uv run python -m c9scout.backtest</code> to build the track record.</p>')
     else:
-        bt["forecast"] = [forecast(round(p * n), n, b) for p, n, b in zip(bt["predicted"], bt["train_rounds"], bt["baseline"])]
+        bt["forecast"] = [forecast(round(p * n), n, b) for p, n, b in zip(bt["predicted"], bt["train_rounds"], bt["baseline"], strict=True)]
         brier = {k: ((bt[c] - bt["observed"]) ** 2).mean() for k, c in [("f", "forecast"), ("raw", "predicted"), ("lg", "baseline")]}
         strong = bt[bt["forecast"] >= 0.6]
         m1, m2, m3 = st.columns(3, gap="large")

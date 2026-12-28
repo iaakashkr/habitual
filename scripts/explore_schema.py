@@ -33,6 +33,7 @@ def main() -> None:
     player_state_keys = Counter()
     game_keys = Counter()
     sample_pos = {}
+    last_full: dict = {}
     for env in read(DATA / row["file"]):
         for e in env["events"]:
             t = e["type"]

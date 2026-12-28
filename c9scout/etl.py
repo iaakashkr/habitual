@@ -91,14 +91,15 @@ def parse_series(series_id: str, feed: str, supplement: str | None) -> dict[str,
                 continue
 
             if etype == "game-started-round":
-                cur_game = str(e["actor"]["id"])
+                game_id = str(e["actor"]["id"])
+                cur_game = game_id
                 cur_round = int(e["target"]["state"]["sequenceNumber"])
                 round_start = None
                 holders = set()
                 player_info = {}
                 last_pos_t = {}
-                rounds[(cur_game, cur_round)] = {
-                    "series_id": series_id, "game_id": cur_game, "round": cur_round,
+                rounds[(game_id, cur_round)] = {
+                    "series_id": series_id, "game_id": game_id, "round": cur_round,
                     "started_at": t_env, "action_start": None, "ended_at": None,
                     "winner_team_id": None, "win_type": None,
                     "atk_team_id": None, "def_team_id": None,
@@ -193,7 +194,7 @@ def parse_series(series_id: str, feed: str, supplement: str | None) -> dict[str,
             if r["action_start"] is not None:
                 by_game[r["game_id"]].append(r)
         for rs in by_game.values():
-            rs.sort(key=lambda r: r["started_at"])
+            rs.sort(key=lambda rnd_: rnd_["started_at"])
         info_by_round = defaultdict(dict)
         for pr in player_rounds:
             info_by_round[(pr["game_id"], pr["round"])][pr["player_id"]] = pr
@@ -222,13 +223,13 @@ def parse_series(series_id: str, feed: str, supplement: str | None) -> dict[str,
                 "t": t_c - rnd["action_start"], "player_id": str(c.get("player_id")),
                 "team_id": info.get("team_id"), "side": info.get("side"), "agent": info.get("agent"),
                 "ability": c.get("ability"), "slot": c.get("slot"), "in_grid": c.get("in_grid"),
-                "quality": q, "low_rate": bool(gap and gap > 600),
+                "quality": q, "low_rate": gap is not None and gap > 600,
                 "x": pos.get("x"), "y": pos.get("y"), "z": pos.get("z"),
                 "view_x": view.get("x"), "view_y": view.get("y"), "view_z": view.get("z"),
             })
 
     def keep(rows: list[dict]) -> list[dict]:
-        return [r for r in rows if r["game_id"] not in rolled_back]
+        return [row for row in rows if row["game_id"] not in rolled_back]
 
     return {
         "rounds": keep(list(rounds.values())),

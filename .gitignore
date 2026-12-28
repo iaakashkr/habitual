@@ -20,7 +20,8 @@ __pycache__/
 .ruff_cache/
 
 # IDE
-.idea/
+.idea/*
+!.idea/inspectionProfiles/
 .vscode/
 
 # generated video assets

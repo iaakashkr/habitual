@@ -178,7 +178,7 @@ def utility_spots(
         xy = grp[["x", "y"]].to_numpy()
         labels = DBSCAN(eps=CLUSTER_RADIUS_CM, min_samples=max(3, int(0.05 * n_rounds))).fit_predict(xy)
         grp = grp.assign(cluster=labels)
-        for cl, pts in grp[grp["cluster"] >= 0].groupby("cluster"):
+        for _, pts in grp[grp["cluster"] >= 0].groupby("cluster"):
             k = pts[["game_id", "round"]].drop_duplicates().shape[0]
             if k / n_rounds < min_rate:
                 continue
@@ -281,7 +281,7 @@ def operator_profile(
 def _player_names() -> dict[str, str]:
     p = pd.read_csv(DATA / "meta" / "players.csv", dtype=str)
     p = p[p["title"] == "val"]
-    return dict(zip(p["player_id"], p["name"]))
+    return dict(zip(p["player_id"], p["name"], strict=True))
 
 
 def table_player_names() -> dict[str, str]:
