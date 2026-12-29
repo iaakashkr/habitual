@@ -268,7 +268,7 @@ def operator_profile(
     pr = pr[pr.set_index(["game_id", "round"]).index.isin(keys)]
     op_round_keys = pr[["game_id", "round"]].drop_duplicates()
     names = table_player_names()
-    holders = pr["player_id"].map(names).value_counts()
+    holders = _display_player_names(pr["player_id"], names).value_counts()
     pos = table("op_positions")
     pos = pos.merge(pr[["game_id", "round", "player_id"]], on=["game_id", "round", "player_id"])
     pos = pos[(pos["t"] >= window[0]) & (pos["t"] < window[1])]
@@ -283,7 +283,7 @@ def operator_profile(
         for _, pts in per_round[per_round["cluster"] >= 0].groupby("cluster"):
             k = pts[["game_id", "round"]].drop_duplicates().shape[0]
             cx, cy = pts["x"].median(), pts["y"].median()
-            top = pts["player_id"].map(names).value_counts().head(2)
+            top = _display_player_names(pts["player_id"], names).value_counts().head(2)
             spots.append(Spot(
                 map=map_name, side=side, label=top.index[0], callout=info.callout(cx, cy), x=cx, y=cy,
                 rounds_with=k, rounds_total=n_op, games=pts["game_id"].nunique(),
@@ -309,3 +309,7 @@ def _player_names() -> dict[str, str]:
 
 def table_player_names() -> dict[str, str]:
     return _player_names()
+
+
+def _display_player_names(player_ids: pd.Series, names: dict[str, str]) -> pd.Series:
+    return player_ids.map(names).astype(object).fillna(player_ids)

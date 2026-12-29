@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import argparse
 from datetime import date
 from html import escape
+from pathlib import Path
 
+from c9scout import analysis
 from c9scout.analysis import OperatorProfile, Spot, wilson
 from c9scout.counters import counter_for, operator_counter
 
@@ -16,7 +19,7 @@ def _when(t: float) -> str:
 def brief_markdown(team: str, map_name: str, side: str, scope: str, rounds: int, maps: int,
                    spots: list[Spot], op: OperatorProfile) -> str:
     lines = [
-        f"# {team} · {map_name.title()} · {side}",
+        f"# {escape(team)} · {map_name.title()} · {side}",
         f"Habitual brief · {scope} · {rounds} rounds across {maps} maps · prepared {date.today():%d %b %Y}",
         "",
         "## Repeated setups",
@@ -43,6 +46,8 @@ def brief_markdown(team: str, map_name: str, side: str, scope: str, rounds: int,
         if op.spots:
             s = op.spots[0]
             lines.append(f"  - Counter: {operator_counter(s.label, s.callout, s.rate)}")
+        else:
+            lines.append("- No clustered Operator positions in the first 20 seconds.")
     else:
         lines.append("- No Operator rounds in this sample.")
     lines += ["", "_Positions are where the player stood when using the ability. Counters are suggestions, "
@@ -64,13 +69,16 @@ def brief_html(team: str, map_name: str, side: str, scope: str, rounds: int, map
         lo, hi = wilson(op.op_rounds, op.rounds_total)
         main, n = op.holders[0]
         op_html = (f"<p>Operator in <b>{op.buy_rate:.0%}</b> of non-pistol rounds ({op.op_rounds}/{op.rounds_total}, "
-                   f"range {lo:.0%}–{hi:.0%}). Main holder <b>{escape(main)}</b> ({n / op.op_rounds:.0%}).</p><ul>"
-                   + "".join(f"<li>0–20s: {escape(s.label)} at <b>{escape(s.callout)}</b> in {s.rate:.0%} of "
-                             f"Operator rounds ({s.rounds_with}/{s.rounds_total})</li>" for s in op.spots[:3])
-                   + "</ul>")
+                   f"range {lo:.0%}–{hi:.0%}). Main holder <b>{escape(main)}</b> ({n / op.op_rounds:.0%}).</p>")
         if op.spots:
+            op_html += ("<ul>" + "".join(
+                f"<li>0–20s: {escape(s.label)} at <b>{escape(s.callout)}</b> in {s.rate:.0%} of "
+                f"Operator rounds ({s.rounds_with}/{s.rounds_total})</li>" for s in op.spots[:3]
+            ) + "</ul>")
             s = op.spots[0]
             op_html += f"<p><b>Counter:</b> {escape(operator_counter(s.label, s.callout, s.rate))}</p>"
+        else:
+            op_html += "<p>No clustered Operator positions in the first 20 seconds.</p>"
     else:
         op_html = "<p>No Operator rounds in this sample.</p>"
     return f"""<!doctype html><html><head><meta charset="utf-8">
@@ -94,3 +102,48 @@ th {{ font-size: 11px; color: #555; font-weight: 600; }} .n {{ text-align: right
 the league rate when the sample is small. Counters are suggestions, not proven effects. Source: official GRID data,
 Sky's The Limit 2026. VALORANT is a trademark of Riot Games, Inc.</div>
 </body></html>"""
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Create a scouting brief without opening the app.")
+    parser.add_argument("--team", required=True, help="Team name")
+    parser.add_argument("--map", required=True, help="Map name")
+    parser.add_argument("--side", required=True, choices=("defender", "attacker"))
+    parser.add_argument("--economy", choices=("all", *analysis.ECONOMY_TYPES), default="all")
+    parser.add_argument("--out", required=True, type=Path, help="Output path (.md for Markdown, otherwise HTML)")
+    args = parser.parse_args(argv)
+
+    team_matches = analysis.teams()
+    team_matches = team_matches[team_matches["name"].str.casefold() == args.team.casefold()]
+    if team_matches.empty:
+        parser.error(f"Team not found: {args.team}")
+    if len(team_matches) > 1:
+        parser.error(f"Team name is ambiguous: {args.team}")
+    team = team_matches.iloc[0]
+
+    available_maps = analysis.games()["map"].dropna()
+    map_matches = available_maps[available_maps.str.casefold() == args.map.casefold()]
+    if map_matches.empty:
+        parser.error(f"Map not found: {args.map}")
+    map_name = map_matches.iloc[0]
+
+    economy = None if args.economy == "all" else args.economy
+    scope = {
+        None: "All rounds", "pistol": "Pistol rounds", "eco": "Eco rounds",
+        "force": "Force buys", "full": "Full buys",
+    }[economy]
+    team_round_data = analysis.team_rounds(team["team_id"], map_name, args.side, economy)
+    spots = analysis.utility_spots(team["team_id"], map_name, args.side, min_rate=0.3, economy=economy)[:6]
+    op = analysis.operator_profile(team["team_id"], map_name, args.side, economy=economy)
+    brief_args = (
+        team["name"], map_name, {"defender": "Defense", "attacker": "Attack"}[args.side], scope,
+        len(team_round_data), team_round_data["game_id"].nunique(), spots, op,
+    )
+    content = brief_markdown(*brief_args) if args.out.suffix.lower() == ".md" else brief_html(*brief_args)
+    args.out.write_text(content, encoding="utf-8")
+    print(f"Wrote brief to {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

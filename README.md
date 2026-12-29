@@ -52,6 +52,17 @@ uv run streamlit run app.py
 
 Set `STL_DATA_DIR` if the data lives somewhere else. Tests: `uv run pytest` (needs `derived/`).
 
+## Brief from the command line
+
+Create a brief without opening the app. Use a `.md` output path for Markdown; any other extension writes HTML:
+
+```bash
+uv run python -m c9scout.brief --team "NRG" --map lotus --side defender --economy full --out brief.html
+```
+
+Use `--economy all`, `pistol`, `eco`, `force`, or `full` (`all` is the default). Team and map names are matched
+case-insensitively; the team and map must exist in the local data.
+
 ## How it works
 
 | Step | File |

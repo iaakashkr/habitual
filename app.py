@@ -9,6 +9,7 @@ from html import escape
 
 import pandas as pd
 import streamlit as st
+from streamlit.delta_generator import DeltaGenerator
 
 from c9scout.analysis import (
     ECONOMY_TYPES,
@@ -79,7 +80,7 @@ def tendency(what: str, where: str, rate: float, nxt: float | None, detail: str,
         <div class="counter"><span>Counter</span>{escape(counter)}</div></div>""")
 
 
-def stat(col, label: str, value: str, detail: str = "") -> None:
+def stat(col: DeltaGenerator, label: str, value: str, detail: str = "") -> None:
     col.markdown(f'<div class="stat"><div class="k">{escape(label)}</div><div class="v">{escape(value)}</div>'
                  f'<div class="d">{escape(detail)}</div></div>', unsafe_allow_html=True)
 
