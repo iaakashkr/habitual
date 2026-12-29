@@ -71,9 +71,9 @@ def shift_srt(src: Path, dst: Path, offset: float) -> None:
 def main() -> None:
     script = json.loads((HERE / os.environ.get("SCRIPT", "script.json")).read_text(encoding="utf-8"))
     offsets = json.loads((OUT / "offsets.json").read_text(encoding="utf-8"))
-    card(OUT / "title.png", "C9", "SCOUT", ["VALORANT pre-match scouting for Cloud9 coaches",
-                                              "Utility placement and Operator tendencies, with the evidence behind them"])
-    card(OUT / "outro.png", "C9", "SCOUT", ["Pick an opponent. Pick a map. Know their setups.",
+    card(OUT / "title.png", "HABIT", "UAL", ["VALORANT pre-match scouting for Cloud9 coaches",
+                                              "Utility and Operator habits, with the evidence behind them"])
+    card(OUT / "outro.png", "HABIT", "UAL", ["Pick an opponent. Pick a map. Know their setups.",
                                               "Sky's The Limit 2026 · Cloud9 x JetBrains"])
     parts = []
     for seg in script:

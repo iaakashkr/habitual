@@ -3,7 +3,7 @@
     "So, before every match, Cloud9's coaches spend hours watching match videos.",
     "Basically, they want to know two things.",
     "Where does the other team put its utility? And where does their Operator player sit?",
-    "C9 Scout answers both, from official match data, in seconds."]},
+    "Habitual answers both, from official match data, in seconds."]},
   {"id": "s2_report", "scene": "report", "sentences": [
     "Here's NRG on Lotus, on defense.",
     "The map shows the setups they repeat the most.",
@@ -14,6 +14,9 @@
     "The Utility tab goes deeper.",
     "You can filter by round time, say only the buy phase, and choose the utility you care about.",
     "For every spot, you get the rounds, the rate, and the players behind it."]},
+  {"id": "s3b_economy", "scene": "economy", "sentences": [
+    "You can also split everything by round type. Here are only their full-buy rounds.",
+    "And the whole report downloads as a one-page brief, to print, or to paste into the team chat."]},
   {"id": "s4_operator", "scene": "operator", "sentences": [
     "Now the Operator tab. This is MIBR on Split, on defense.",
     "Aspas has the Operator in almost half of their rounds.",
@@ -25,10 +28,10 @@
   {"id": "s6_track", "scene": "track", "sentences": [
     "But the big question is, does a past habit actually repeat?",
     "So we tested it. For every team, we learned their spots from older maps only, and checked them on the next map.",
-    "Raw numbers overestimate habits, so C9 Scout adjusts each forecast when the sample is small.",
+    "Raw numbers overestimate habits, so Habitual adjusts each forecast when the sample is small.",
     "Across almost fourteen thousand forecasts, when it said above eighty percent, it actually happened in eighty-nine percent of rounds.",
     "That's about thirty percent better than guessing from the league average."]},
   {"id": "s7_outro", "scene": "outro", "sentences": [
-    "And the data never leaves the coach's laptop.",
+    "And the data never leaves the coach's laptop. The About tab says plainly what it can't tell you.",
     "Just pick the opponent, pick the map, and walk into the match already knowing their setups."]}
 ]

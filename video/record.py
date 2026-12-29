@@ -91,6 +91,20 @@ def play_utility(page: Page, d: float) -> None:
     page.wait_for_timeout(int(d * 250))
 
 
+def setup_economy(page: Page) -> None:
+    setup_report(page)
+
+
+def play_economy(page: Page, d: float) -> None:
+    page.wait_for_timeout(int(d * 120))
+    pick(page, "Round type", "Full buys")
+    page.mouse.move(1150, 330)
+    page.wait_for_timeout(int(d * 300))
+    page.get_by_role("button", name="Download brief (print to PDF)").scroll_into_view_if_needed()
+    page.get_by_role("button", name="Download brief (print to PDF)").hover()
+    page.wait_for_timeout(int(d * 300))
+
+
 def setup_operator(page: Page) -> None:
     pick(page, "Roster", "Cloud9")
     pick(page, "Scouting", "Opponent")
@@ -131,6 +145,7 @@ def play_track(page: Page, d: float) -> None:
 SCENES = {
     "report": (setup_report, play_report),
     "utility": (setup_utility, play_utility),
+    "economy": (setup_economy, play_economy),
     "operator": (setup_operator, play_operator),
     "self": (setup_self, play_self),
     "track": (setup_track, play_track),
