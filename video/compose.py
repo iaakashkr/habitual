@@ -75,6 +75,12 @@ def main() -> None:
                                               "Utility and Operator habits, with the evidence behind them"])
     card(OUT / "outro.png", "HABIT", "UAL", ["Pick an opponent. Pick a map. Know their setups.",
                                               "Sky's The Limit 2026 · Cloud9 x JetBrains"])
+    shot = Image.open(HERE.parent / "docs" / "ai_showcase" / "2_junie_task3_result.png").convert("RGB")
+    shot.thumbnail((W - 160, H - 230))
+    tools = Image.new("RGB", (W, H), BG)
+    ImageDraw.Draw(tools).text((80, 34), "Built in PyCharm  ·  Junie in the Air panel", font=font(True, 34), fill=TEXT)
+    tools.paste(shot, ((W - shot.width) // 2, 100))
+    tools.save(OUT / "tools.png")
     parts = []
     for seg in script:
         sid = seg["id"]
@@ -82,7 +88,7 @@ def main() -> None:
         d = duration(audio) + LEAD + 0.6
         shift_srt(VOICE / f"{sid}.srt", OUT / f"{sid}_shift.srt", LEAD)
         subs = f"subtitles={sid}_shift.srt:force_style='{SUB_STYLE}'"
-        if seg["scene"] in ("title", "outro"):
+        if seg["scene"] in ("title", "outro", "tools"):
             video_in = ["-loop", "1", "-t", f"{d:.2f}", "-i", f"{seg['scene']}.png"]
         else:
             start = offsets[sid]["start"]

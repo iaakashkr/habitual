@@ -56,10 +56,10 @@ Most of a scouting insight's value is in knowing how far to trust it. Small samp
 - Post-plant positions and retake setups.
 
 ## Built with
-python, pandas, scikit-learn, duckdb, pyarrow, streamlit, plotly, grid, valorant-api, pycharm
+python, pandas, scikit-learn, duckdb, pyarrow, streamlit, plotly, grid, valorant-api, pycharm, junie, jetbrains-air
 
 ## Links
-- Code: https://github.com/iaakashkr/c9-scout
+- Code: https://github.com/iaakashkr/habitual
 - Video: (new YouTube link: add after re-upload)
 - Working project: repository with install instructions (judge-accessible build per the rules); runs locally against the official data clone.
 
@@ -68,4 +68,5 @@ Habitual turns GRID event data into utility and Operator tendencies per team, ma
 
 ## Tooling explanation (JetBrains)
 - PyCharm 2026.3: we ran PyCharm's code inspections over the project with its command-line inspector (`inspect.bat`, profile committed in `.idea/inspectionProfiles/C9_Scout.xml`). They flagged a `None` comparison in the ETL, shadowed names, and `numpy` used without being declared as a dependency; these were fixed in commit 6ff76ed.
-- An AI coding agent helped write and test the code; all numbers were checked against the data.
+- Junie (Junie Lite in PyCharm, via the JetBrains Air agents panel): three reviewed tasks guided by `.junie/guidelines.md` (brief edge cases with tests, a command-line brief, an inspection-style cleanup that found a missing-player-name bug), commit de9eb6b. Write-up: https://github.com/iaakashkr/habitual/blob/main/AI_SHOWCASE.md
+- An AI coding agent (OpenCode with Anthropic's Claude) helped write and test the rest of the code; all numbers were checked against the data.

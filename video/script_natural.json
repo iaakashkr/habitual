@@ -31,6 +31,8 @@
     "Raw numbers overestimate habits, so Habitual adjusts each forecast when the sample is small.",
     "Across almost fourteen thousand forecasts, when it said above eighty percent, it actually happened in eighty-nine percent of rounds.",
     "That's about thirty percent better than guessing from the league average."]},
+  {"id": "s6b_tools", "scene": "tools", "sentences": [
+    "Habitual was built in PyCharm. Its code checks found real bugs.", "And Junie, in the Air panel, added new tests, and found one more bug."]},
   {"id": "s7_outro", "scene": "outro", "sentences": [
     "And the data never leaves the coach's laptop. The About tab says plainly what it can't tell you.",
     "Just pick the opponent, pick the map, and walk into the match already knowing their setups."]}
