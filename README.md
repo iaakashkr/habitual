@@ -87,9 +87,10 @@ or line utility (Viper's wall, for example) is shown where it was cast from.
   inspector (`inspect.bat`, profile in `.idea/inspectionProfiles/C9_Scout.xml`). They found a `None`
   comparison in the ETL, shadowed names, and `numpy` used without being declared as a dependency; all
   fixed in commit `6ff76ed`.
-- **Junie** (JetBrains' AI coding agent, Junie Lite via the Air agents panel in PyCharm) did three tasks:
+- **Junie** (JetBrains' AI coding agent, Junie Lite via the Air agents panel in PyCharm) did six tasks:
   brief edge cases with tests, the command-line brief, and an inspection-style cleanup that found a
-  missing-name bug. Guidelines in `.junie/guidelines.md`; full story with screenshots in
+  missing-name bug, plus round counts in the Round type menu, guards for empty round types, and a
+  test that keeps the documented numbers honest. Guidelines in `.junie/guidelines.md`; full story with screenshots in
   [AI_SHOWCASE.md](AI_SHOWCASE.md).
 - An AI coding agent helped write and test the code; every number in the app and the video was checked
   against the data.
