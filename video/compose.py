@@ -13,7 +13,7 @@ VOICE = Path(os.environ.get("VOICE_DIR", OUT))
 EXT = os.environ.get("VOICE_EXT", "mp3")
 FINAL = os.environ.get("FINAL", "c9_scout_demo.mp4")
 W, H = 1600, 900
-BG, BLUE, TEXT, MUTED = "#0B1117", "#00AEEF", "#E8EDF2", "#8A99A8"
+BG, BLUE, TEXT, MUTED = "#0F1923", "#FF4655", "#ECE8E1", "#9AA3AB"
 FONT_DIR = Path("C:/Windows/Fonts")
 LEAD = 0.4  # seconds of picture before the voice starts
 SUB_STYLE = ("FontName=Segoe UI,FontSize=15,PrimaryColour=&H00FFFFFF,OutlineColour=&H40000000,"
@@ -28,10 +28,10 @@ def card(path: Path, title_a: str, title_b: str, lines: list[str]) -> None:
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
     big = font(True, 96)
-    wa = d.textlength(title_a + " ", font=big)
+    wa = d.textlength(title_a, font=big)
     wb = d.textlength(title_b, font=big)
     x = (W - wa - wb) / 2
-    d.text((x, 300), title_a + " ", font=big, fill=TEXT)
+    d.text((x, 300), title_a, font=big, fill=TEXT)
     d.text((x + wa, 300), title_b, font=big, fill=BLUE)
     d.line([(W / 2 - 60, 440), (W / 2 + 60, 440)], fill=BLUE, width=3)
     y = 480

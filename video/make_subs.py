@@ -14,7 +14,7 @@ FIXES = {"C9's scout": "C9 Scout", "C9's Scout": "C9 Scout", "C9 scout": "C9 Sco
          "every theme": "every team", "C9Scout": "C9 Scout", "on split": "on Split", "A tower": "A Tower",
          "C main": "C Main", "utility tab": "Utility tab", "on Defence": "on defense", "defence": "defense",
          "switch to": "Switch to", "and the data": "And the data", "habitual": "Habitual",
-         "Habitual's": "Habitual", "full buy rounds": "full-buy rounds", "about tab": "About tab", "one page brief": "one-page brief"}
+         "Habitual's": "Habitual", "full buy rounds": "full-buy rounds", "full by rounds": "full-buy rounds", "says, plainly": "says plainly", "about tab": "About tab", "one page brief": "one-page brief"}
 
 
 def fmt(t: float) -> str:

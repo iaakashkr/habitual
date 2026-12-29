@@ -100,8 +100,12 @@ def play_economy(page: Page, d: float) -> None:
     pick(page, "Round type", "Full buys")
     page.mouse.move(1150, 330)
     page.wait_for_timeout(int(d * 300))
-    page.get_by_role("button", name="Download brief (print to PDF)").scroll_into_view_if_needed()
-    page.get_by_role("button", name="Download brief (print to PDF)").hover()
+    # Room below the page so the buttons can scroll above the burned-in subtitles.
+    page.add_style_tag(content=".footer { margin-bottom: 320px; }")
+    btn = page.get_by_role("button", name="Download brief (print to PDF)")
+    btn.evaluate("e => e.scrollIntoView({block: \"center\", behavior: \"smooth\"})")
+    page.wait_for_timeout(800)
+    btn.hover()
     page.wait_for_timeout(int(d * 300))
 
 

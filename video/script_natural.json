@@ -3,7 +3,7 @@
     "So, before every match, Cloud9's coaches spend hours watching match videos.",
     "Basically, they want to know two things.",
     "Where does the other team put its utility? And where does their Operator player sit?",
-    "Habitual answers both, from official match data, in seconds."]},
+    "Habitual is a tool that answers both questions in seconds, straight from official match data."]},
   {"id": "s2_report", "scene": "report", "sentences": [
     "Here's NRG on Lotus, on defense.",
     "The map shows the setups they repeat the most.",
