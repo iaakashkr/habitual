@@ -17,7 +17,7 @@ def brief_markdown(team: str, map_name: str, side: str, scope: str, rounds: int,
                    spots: list[Spot], op: OperatorProfile) -> str:
     lines = [
         f"# {team} · {map_name.title()} · {side}",
-        f"{scope} · {rounds} rounds across {maps} maps · prepared {date.today():%d %b %Y}",
+        f"Habitual brief · {scope} · {rounds} rounds across {maps} maps · prepared {date.today():%d %b %Y}",
         "",
         "## Repeated setups",
     ]
@@ -85,7 +85,7 @@ th {{ font-size: 11px; color: #555; font-weight: 600; }} .n {{ text-align: right
 @media print {{ body {{ margin: 12mm; }} }}
 </style></head><body>
 <h1>{escape(team)} · {escape(map_name.title())} · {escape(side)}</h1>
-<div class="sub">{escape(scope)} · {rounds} rounds across {maps} maps · prepared {date.today():%d %b %Y}</div>
+<div class="sub">Habitual brief · {escape(scope)} · {rounds} rounds across {maps} maps · prepared {date.today():%d %b %Y}</div>
 <h2>Repeated setups</h2>
 <table><thead><tr><th>Utility</th><th class=n>Rate</th><th class=n>Rounds</th><th class=n>Range</th><th class=n>Next map</th><th>Who / when</th><th>Counter</th></tr></thead>
 <tbody>{rows}</tbody></table>

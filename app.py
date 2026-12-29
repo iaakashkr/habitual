@@ -163,7 +163,7 @@ with tab_report:
         d1, d2 = st.columns(2)
         d1.download_button("Download brief (print to PDF)", brief_html(*brief_args), f"brief-{slug}.html",
                            "text/html", width="stretch", key="brief_html")
-        d2.download_button("Copy-ready brief (Markdown)", brief_markdown(*brief_args), f"brief-{slug}.md",
+        d2.download_button("Download brief (Markdown)", brief_markdown(*brief_args), f"brief-{slug}.md",
                            "text/markdown", width="stretch", key="brief_md")
 
 # ---------- utility ----------
