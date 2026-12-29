@@ -120,11 +120,13 @@ else:
 maps_played = apps[apps["team_id"] == team_id]["map"].value_counts()
 map_name = f4.selectbox("Map", list(maps_played.index), format_func=lambda m: f"{m.title()}  ·  {maps_played[m]} maps")
 side = f5.selectbox("Side", ["defender", "attacker"], format_func=SIDE_LABEL.get)
-economy = f6.selectbox("Round type", [None, *ECONOMY_TYPES], format_func=lambda e: ECONOMY_LABEL[e])
+rounds_by_economy = {e: team_rounds(team_id, map_name, side, e) for e in [None, *ECONOMY_TYPES]}
+economy = f6.selectbox("Round type", [None, *ECONOMY_TYPES],
+                       format_func=lambda e: f"{ECONOMY_LABEL[e]}  ·  {len(rounds_by_economy[e])} rounds")
 scope = ECONOMY_LABEL[economy]
 
 tname = team_name(team_id)
-team_r = team_rounds(team_id, map_name, side, economy)
+team_r = rounds_by_economy[economy]
 n_maps = team_r["game_id"].nunique()
 latest = f"{team_r['map_date'].max():%d %b %Y}" if len(team_r) else "—"
 
