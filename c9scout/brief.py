@@ -19,7 +19,7 @@ def _when(t: float) -> str:
 def brief_markdown(team: str, map_name: str, side: str, scope: str, rounds: int, maps: int,
                    spots: list[Spot], op: OperatorProfile) -> str:
     lines = [
-        f"# {escape(team)} · {map_name.title()} · {side}",
+        f"# {team} · {map_name.title()} · {side}",
         f"Habitual brief · {scope} · {rounds} rounds across {maps} maps · prepared {date.today():%d %b %Y}",
         "",
         "## Repeated setups",

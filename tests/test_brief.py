@@ -50,5 +50,5 @@ def test_brief_reports_operator_rounds_without_clustered_positions():
 def test_brief_escapes_html_characters_in_team_name():
     markdown, html = _brief(_operator_profile(), team="A&B <Crew>")
 
-    assert "# A&amp;B &lt;Crew&gt;" in markdown
+    assert "# A&B <Crew>" in markdown  # plain text for pasting into chat
     assert "<h1>A&amp;B &lt;Crew&gt;" in html
