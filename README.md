@@ -1,6 +1,6 @@
-# C9 Scout
+# Habitual
 
-Pre-match VALORANT scouting for Cloud9 and Cloud9 GC coaches. C9 Scout reads the official GRID match
+Pre-match VALORANT scouting for Cloud9 and Cloud9 GC coaches. Habitual reads the official GRID match
 data and answers the two questions coaches usually scrub VODs for:
 
 - **Utility placement**: where a team sets trapwires, alarmbots, cameras, walls and other placed
@@ -9,7 +9,9 @@ data and answers the two questions coaches usually scrub VODs for:
   round, and where their Operator kills come from.
 
 Every pattern shows its evidence: how many rounds and maps it is based on, a likely range (95% Wilson
-interval), who uses it and when, and a counter the coach can plan around.
+interval), who uses it and when, and a counter the coach can plan around. Everything can be split by
+round type (pistol, eco, force, full buy), and each report downloads as a one-page brief (HTML to print
+to PDF, or Markdown to paste into team chat). The **About the data** tab lists what the app does not know.
 
 ## It checks itself
 
@@ -58,7 +60,9 @@ Set `STL_DATA_DIR` if the data lives somewhere else. Tests: `uv run pytest` (nee
 | Cluster placed utility per team/map/side (DBSCAN, 3.5 m), count the rounds each spot is used in, Wilson interval, nearest map callout, league rate and next-map forecast | `c9scout/analysis.py` |
 | Operator profile: buy rate on non-pistol rounds, main holder, where they stand per round in a time window, Operator kills | `c9scout/analysis.py` |
 | Learn-on-the-past, test-on-the-next check | `c9scout/backtest.py` |
+| Round types from each team's loadout at the end of the buy phase (pistol = rounds 1 and 13, eco < 7,500, force < 19,000, otherwise full) | `c9scout/analysis.py` |
 | Counter ideas tied to each pattern | `c9scout/counters.py` |
+| One-page brief (HTML and Markdown) | `c9scout/brief.py` |
 | Minimaps, callouts and coordinates (valorant-api.com) | `c9scout/maps.py`, `c9scout/plots.py` |
 | Coach UI (Streamlit) | `app.py`, `c9scout/theme.py` |
 
@@ -81,4 +85,4 @@ Code: MIT. The GRID data is licensed only for this hackathon and is not in this 
 reads your local clone of the official data repository, and everything it builds goes to `derived/` and
 `cache/`, which are git-ignored.
 
-VALORANT is a trademark of Riot Games, Inc. C9 Scout is not endorsed by Riot Games.
+VALORANT is a trademark of Riot Games, Inc. Habitual is not endorsed by Riot Games.
