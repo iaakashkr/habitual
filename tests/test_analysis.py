@@ -29,6 +29,39 @@ def test_forecast_sits_between_league_and_team_rate():
     assert forecast(180, 200, 0.2) > f  # more evidence -> closer to the team's own rate
 
 
+def test_round_economy_labels():
+    from c9scout.analysis import ECONOMY_TYPES, round_economy
+
+    eco = round_economy()
+    assert set(eco["economy"]) <= set(ECONOMY_TYPES)
+    assert (eco.loc[eco["round"].isin({1, 13}), "economy"] == "pistol").all()
+    assert not eco.duplicated(["game_id", "round", "team_id"]).any()
+
+
+def test_economy_filter_splits_rounds():
+    from c9scout.analysis import ECONOMY_TYPES, team_rounds
+
+    team, map_name, side = _sample_cases(1)[0]
+    total = len(team_rounds(team, map_name, side))
+    parts = sum(len(team_rounds(team, map_name, side, e)) for e in ECONOMY_TYPES)
+    assert 0 < parts <= total
+
+
+def test_brief_contains_the_numbers():
+    from c9scout.analysis import operator_profile, utility_spots
+    from c9scout.brief import brief_html, brief_markdown
+
+    team, map_name, side = _sample_cases(1)[0]
+    spots = utility_spots(team, map_name, side, min_rate=0.2)[:3]
+    op = operator_profile(team, map_name, side)
+    md = brief_markdown("Team", map_name, side, "All rounds", 10, 2, spots, op)
+    html = brief_html("Team", map_name, side, "All rounds", 10, 2, spots, op)
+    for s in spots:
+        assert f"{s.rounds_with}/{s.rounds_total}" in md
+        assert s.callout in html
+    assert html.startswith("<!doctype html>")
+
+
 def test_every_map_in_data_has_minimap_coordinates():
     assert set(games()["map"].str.lower()) <= set(all_maps())
 

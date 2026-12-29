@@ -1,4 +1,4 @@
-"""C9 Scout: VALORANT utility and Operator tendencies for Cloud9 coaches.
+"""Habitual: VALORANT utility and Operator habits for Cloud9 coaches.
 
 Run:  uv run streamlit run app.py
 """
@@ -11,6 +11,7 @@ import pandas as pd
 import streamlit as st
 
 from c9scout.analysis import (
+    ECONOMY_TYPES,
     PLACEABLE,
     TIME_WINDOWS,
     Spot,
@@ -18,19 +19,22 @@ from c9scout.analysis import (
     games,
     operator_profile,
     table,
+    team_rounds,
     teams,
     utility_spots,
     wilson,
 )
+from c9scout.brief import brief_html, brief_markdown
 from c9scout.counters import counter_for, operator_counter
 from c9scout.plots import points_figure, spots_figure
 from c9scout.theme import CSS
 
-st.set_page_config(page_title="C9 Scout", page_icon="assets/favicon.png", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Habitual", page_icon="assets/favicon.png", layout="wide", initial_sidebar_state="collapsed")
 st.markdown(CSS, unsafe_allow_html=True)
 
 CLOUD9 = {"79": "Cloud9", "3429": "Cloud9 GC"}
 SIDE_LABEL = {"defender": "Defense", "attacker": "Attack"}
+ECONOMY_LABEL = {None: "All rounds", "pistol": "Pistol rounds", "eco": "Eco rounds", "force": "Force buys", "full": "Full buys"}
 
 
 @st.cache_data
@@ -98,10 +102,10 @@ def evidence(s: Spot) -> str:
 
 
 # ---------- top bar + filters ----------
-html('<div class="topbar"><div class="brand">C9 <b>Scout</b></div>'
+html('<div class="topbar"><div class="brand">Habit<b>ual</b></div>'
      '<div class="crumbs">VALORANT pre-match scouting · official GRID data</div></div>')
 apps = appearances()
-f1, f2, f3, f4, f5 = st.columns([1.1, 1.3, 2.2, 1.6, 1.2], gap="medium")
+f1, f2, f3, f4, f5, f6 = st.columns([1.0, 1.1, 2.0, 1.5, 1.0, 1.2], gap="medium")
 c9_id = f1.selectbox("Roster", list(CLOUD9), format_func=CLOUD9.get)
 mode = f2.selectbox("Scouting", ["Opponent", "Self-scout"])
 if mode == "Opponent":
@@ -115,29 +119,29 @@ else:
 maps_played = apps[apps["team_id"] == team_id]["map"].value_counts()
 map_name = f4.selectbox("Map", list(maps_played.index), format_func=lambda m: f"{m.title()}  ·  {maps_played[m]} maps")
 side = f5.selectbox("Side", ["defender", "attacker"], format_func=SIDE_LABEL.get)
+economy = f6.selectbox("Round type", [None, *ECONOMY_TYPES], format_func=lambda e: ECONOMY_LABEL[e])
+scope = ECONOMY_LABEL[economy]
 
 tname = team_name(team_id)
-rounds = table("rounds")
-side_col = "def_team_id" if side == "defender" else "atk_team_id"
-team_r = rounds[(rounds[side_col] == team_id) & (rounds["map"] == map_name)]
+team_r = team_rounds(team_id, map_name, side, economy)
 n_maps = team_r["game_id"].nunique()
 latest = f"{team_r['map_date'].max():%d %b %Y}" if len(team_r) else "—"
 
 html(f'<div class="herowrap"><div><div class="eyebrow">{"Self-scout" if mode == "Self-scout" else "Opponent report"}</div>'
      f'<div class="hero">{escape(tname)}</div>'
-     f'<div class="hero-sub">{escape(map_name.title())} · {SIDE_LABEL[side]}</div></div>'
+     f'<div class="hero-sub">{escape(map_name.title())} · {SIDE_LABEL[side]} · {scope}</div></div>'
      f'<div class="facts"><div class="fact"><div class="k">Rounds</div><div class="v">{len(team_r)}</div></div>'
      f'<div class="fact"><div class="k">Maps</div><div class="v">{n_maps}</div></div>'
      f'<div class="fact"><div class="k">Latest map</div><div class="v">{latest}</div></div></div></div>')
 if 0 < n_maps < 3:
     st.warning("Fewer than 3 maps in the data. Read these as hints rather than habits.")
 
-tab_report, tab_util, tab_op, tab_check = st.tabs(["Report", "Utility", "Operator", "Track record"])
+tab_report, tab_util, tab_op, tab_check, tab_about = st.tabs(["Report", "Utility", "Operator", "Track record", "About the data"])
 
 # ---------- report ----------
 with tab_report:
-    spots = utility_spots(team_id, map_name, side, min_rate=0.3)
-    op = operator_profile(team_id, map_name, side)
+    spots = utility_spots(team_id, map_name, side, min_rate=0.3, economy=economy)
+    op = operator_profile(team_id, map_name, side, economy=economy)
     left, right = st.columns([1.35, 1], gap="large")
     with left:
         st.plotly_chart(spots_figure(map_name, spots[:6], show_points=False), width="stretch", key="report_map")
@@ -154,6 +158,13 @@ with tab_report:
             counter = operator_counter(main, op.spots[0].callout, op.spots[0].rate) if op.spots else "Clear the common angles before swinging."
             tendency(f"Operator · {main}", where, op.buy_rate, None,
                      f"{op.op_rounds} of {op.rounds_total} non-pistol rounds · range {lo:.0%}–{hi:.0%}", counter, "op")
+        brief_args = (tname, map_name, SIDE_LABEL[side], scope, len(team_r), n_maps, spots[:6], op)
+        slug = f"{tname}-{map_name}-{side}-{economy or 'all'}".lower().replace(" ", "-")
+        d1, d2 = st.columns(2)
+        d1.download_button("Download brief (print to PDF)", brief_html(*brief_args), f"brief-{slug}.html",
+                           "text/html", width="stretch", key="brief_html")
+        d2.download_button("Copy-ready brief (Markdown)", brief_markdown(*brief_args), f"brief-{slug}.md",
+                           "text/markdown", width="stretch", key="brief_md")
 
 # ---------- utility ----------
 with tab_util:
@@ -163,7 +174,8 @@ with tab_util:
     present = sorted(set(casts[(casts["team_id"] == team_id) & (casts["map"] == map_name) & (casts["side"] == side)]["ability"]) & set(PLACEABLE))
     chosen = c2.multiselect("Utility", present, default=present, format_func=PLACEABLE.get)
     min_rate = c3.number_input("Min. % of rounds", 10, 90, 20, 5) / 100
-    spots_u = utility_spots(team_id, map_name, side, set(chosen) or None, TIME_WINDOWS.get(window_name), min_rate=min_rate)
+    spots_u = utility_spots(team_id, map_name, side, set(chosen) or None, TIME_WINDOWS.get(window_name), min_rate=min_rate,
+                            economy=economy)
     m, t = st.columns([1.35, 1], gap="large")
     with m:
         st.plotly_chart(spots_figure(map_name, spots_u[:8]), width="stretch", key="utility_map")
@@ -182,7 +194,7 @@ with tab_util:
 # ---------- operator ----------
 with tab_op:
     w_name = st.columns([1, 4])[0].selectbox("Round time", ["0-20s", "20-40s", "40s+"], key="op_window")
-    op_w = operator_profile(team_id, map_name, side, window=TIME_WINDOWS[w_name])
+    op_w = operator_profile(team_id, map_name, side, window=TIME_WINDOWS[w_name], economy=economy)
     a, b, c = st.columns(3, gap="large")
     stat(a, "Rounds with an Operator", f"{op_w.op_rounds}/{op_w.rounds_total}", f"{op_w.buy_rate:.0%} of non-pistol rounds")
     stat(b, "Main holder", op_w.holders[0][0] if op_w.holders else "—",
@@ -241,5 +253,26 @@ with tab_check:
                          "Seen next map": f"{r.observed:.0%}"} for r in mine.itertuples()],
                        numeric={"Maps learned from", "Forecast", "Seen next map"})
 
-html('<div class="footer">VALORANT is a trademark of Riot Games, Inc. C9 Scout is not endorsed by Riot Games. '
+# ---------- about the data ----------
+with tab_about:
+    section("What Habitual knows and doesn't")
+    html('<div class="prose"><ul>'
+         "<li><b>Positions are where the player stood when casting</b>, from the GRID ability supplement. "
+         "For placed utility (trapwires, alarmbots, sensors, cameras) that is within a few metres of where it sits. "
+         "Thrown, fired and line utility (Viper's wall, smokes aimed on the tactical map) is shown where it was "
+         "cast from, not where it landed: GRID does not record landing points.</li>"
+         "<li><b>Some maps are less precise.</b> VCT Americas 2025 tracks movement once per second instead of "
+         "five times, so a marker there can be a few metres off.</li>"
+         "<li><b>Round types are our own labels</b> from the team's total loadout when the buy phase ends: "
+         "pistol (rounds 1 and 13), eco under 7,500, force under 19,000, otherwise full buy.</li>"
+         "<li><b>Every rate shows its sample.</b> The range is a 95% Wilson interval; fewer than 3 maps shows a "
+         "warning.</li>"
+         "<li><b>Next-map forecasts</b> pull the team's rate toward the league rate at the same spot when the "
+         "sample is small. See the Track record tab for how well that worked.</li>"
+         "<li><b>Counters are suggestions</b> written as rules of thumb for each kind of utility, not proven "
+         "effects.</li>"
+         "<li><b>Data:</b> 857 official GRID series (VCT Americas, Masters, Game Changers, 2025–2026), processed "
+         "on this machine. Minimaps and callouts come from valorant-api.com.</li>"
+         "</ul></div>")
+html('<div class="footer">VALORANT is a trademark of Riot Games, Inc. Habitual is not endorsed by Riot Games. '
      "Minimaps from valorant-api.com. Match data © GRID, licensed for the Sky's The Limit 2026 hackathon.</div>")

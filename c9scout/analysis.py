@@ -69,11 +69,36 @@ def table(name: str) -> pd.DataFrame:
     return df.merge(maps, on="game_id", how="inner")
 
 
-def team_rounds(team_id: str, map_name: str, side: str) -> pd.DataFrame:
-    """Rounds the team played on this map and side."""
+PISTOL_ROUNDS = {1, 13}
+# Round types from the team's total loadout value when the buy phase ends. The thresholds are
+# ours (GRID has no economy label): pistol rounds first, then eco < 7,500, force < 19,000.
+ECONOMY_TYPES = ("pistol", "eco", "force", "full")
+ECO_MAX, FORCE_MAX = 7_500, 19_000
+
+
+@lru_cache(maxsize=1)
+def round_economy() -> pd.DataFrame:
+    """One row per team per round: game_id, round, team_id, loadout, economy."""
+    pr = table("player_rounds").drop_duplicates(["game_id", "round", "player_id"])
+    total = pr.groupby(["game_id", "round", "team_id"], as_index=False)["loadout"].sum()
+    total["economy"] = np.select(
+        [total["round"].isin(PISTOL_ROUNDS), total["loadout"] < ECO_MAX, total["loadout"] < FORCE_MAX],
+        ["pistol", "eco", "force"],
+        "full",
+    )
+    return total
+
+
+def team_rounds(team_id: str, map_name: str, side: str, economy: str | None = None) -> pd.DataFrame:
+    """Rounds the team played on this map and side, optionally only one round type."""
     r = table("rounds")
     col = "def_team_id" if side == "defender" else "atk_team_id"
-    return r[(r[col] == team_id) & (r["map"] == map_name)]
+    r = r[(r[col] == team_id) & (r["map"] == map_name)]
+    if economy:
+        eco = round_economy()
+        eco = eco[(eco["team_id"] == team_id) & (eco["economy"] == economy)]
+        r = r.merge(eco[["game_id", "round"]], on=["game_id", "round"])
+    return r
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -156,8 +181,9 @@ def league_rate(exclude_team: str, map_name: str, side: str, ability: str, x: fl
 def utility_spots(
     team_id: str, map_name: str, side: str, abilities: set[str] | None = None,
     window: tuple[float, float] | None = None, min_rate: float = 0.15, games_ids: set[str] | None = None,
+    economy: str | None = None,
 ) -> list[Spot]:
-    rounds = team_rounds(team_id, map_name, side)
+    rounds = team_rounds(team_id, map_name, side, economy)
     if games_ids is not None:
         rounds = rounds[rounds["game_id"].isin(games_ids)]
     n_rounds = len(rounds)
@@ -195,9 +221,6 @@ def utility_spots(
     return sorted(spots, key=lambda s: s.rate, reverse=True)
 
 
-PISTOL_ROUNDS = {1, 13}
-
-
 @dataclass
 class OperatorProfile:
     map: str
@@ -233,9 +256,9 @@ class OperatorProfile:
 
 def operator_profile(
     team_id: str, map_name: str, side: str, window: tuple[float, float] = (0, 20),
-    games_ids: set[str] | None = None,
+    games_ids: set[str] | None = None, economy: str | None = None,
 ) -> OperatorProfile:
-    rounds = team_rounds(team_id, map_name, side)
+    rounds = team_rounds(team_id, map_name, side, economy)
     rounds = rounds[~rounds["round"].isin(PISTOL_ROUNDS)]
     if games_ids is not None:
         rounds = rounds[rounds["game_id"].isin(games_ids)]

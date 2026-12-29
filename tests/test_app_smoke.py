@@ -35,6 +35,12 @@ def test_game_changers_roster_renders():
     assert not at.exception, at.exception
 
 
+def test_round_type_filter_renders():
+    for economy in ["pistol", "eco", "force", "full"]:
+        at = _run(**{"Round type": economy})
+        assert not at.exception, at.exception
+
+
 def test_operator_time_windows_render():
     for window in ["20-40s", "40s+"]:
         at = _run(**{"Round time": window})
