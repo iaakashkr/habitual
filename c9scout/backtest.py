@@ -70,18 +70,28 @@ def run(max_cases: int | None = None) -> pd.DataFrame:
 
 
 def summary(df: pd.DataFrame) -> str:
+    if df.empty:
+        return "No backtest results with at least five test rounds."
     df = df.dropna(subset=["observed"])
     df = df[df["test_rounds"] >= 5]
+    if df.empty:
+        return "No backtest results with at least five test rounds."
     mae = (df["predicted"] - df["observed"]).abs().mean()
     mae_base = (df["baseline"] - df["observed"]).abs().mean()
+    mae_text = f"{mae:.1%}" if pd.notna(mae) else "unavailable"
+    mae_base_text = f"{mae_base:.1%}" if pd.notna(mae_base) else "unavailable"
     corr = df[["predicted", "observed"]].corr().iloc[0, 1]
     strong = df[df["predicted"] >= 0.6]
+    strong_summary = (
+        f"spots used in >=60% of past rounds: {len(strong):,}; in the next map they appeared in "
+        f"{(strong['observed'] > 0).mean():.0%} of cases, average {strong['observed'].mean():.0%} of rounds"
+        if not strong.empty else "no spots met the 60% past-round threshold"
+    )
     lines = [
         f"spots checked: {len(df):,} ({df['team_id'].nunique()} teams, {df['map'].nunique()} maps)",
-        f"mean error, scouting from past maps: {mae:.1%}   vs   'average team' guess: {mae_base:.1%}",
-        f"correlation predicted vs next map: {corr:.2f}",
-        f"spots used in >=60% of past rounds: {len(strong):,}; in the next map they appeared in "
-        f"{(strong['observed'] > 0).mean():.0%} of cases, average {strong['observed'].mean():.0%} of rounds",
+        f"mean error, scouting from past maps: {mae_text}   vs   'average team' guess: {mae_base_text}",
+        f"correlation predicted vs next map: {corr:.2f}" if pd.notna(corr) else "correlation predicted vs next map: unavailable",
+        strong_summary,
     ]
     bins = pd.cut(df["predicted"], [0.2, 0.4, 0.6, 0.8, 1.0001], include_lowest=True)
     cal = df.groupby(bins, observed=True).agg(n=("observed", "size"), predicted=("predicted", "mean"), observed=("observed", "mean"))

@@ -56,6 +56,40 @@ def test_round_type_options_include_round_counts():
         assert f"{label}  ·  {count} rounds" in round_type.options
 
 
+def test_zero_round_type_shows_message():
+    import pandas as pd
+
+    from c9scout.analysis import ECONOMY_TYPES, round_economy, table, team_rounds
+
+    rounds = table("rounds")
+    team_sides = pd.concat([
+        rounds[["game_id", "round", "map", "def_team_id"]].rename(columns={"def_team_id": "team_id"})
+        .assign(side="defender"),
+        rounds[["game_id", "round", "map", "atk_team_id"]].rename(columns={"atk_team_id": "team_id"})
+        .assign(side="attacker"),
+    ]).drop_duplicates()
+    economy = round_economy()[["game_id", "round", "team_id", "economy"]]
+    typed_rounds = team_sides.merge(economy, on=["game_id", "round", "team_id"])
+    present = set(typed_rounds.groupby(["team_id", "map", "side", "economy"]).size().index)
+    candidate = next(
+        ((team, map_name, side, kind)
+         for team, map_name, side in team_sides[["team_id", "map", "side"]].drop_duplicates().itertuples(index=False, name=None)
+         if team not in {"79", "3429"}
+         for kind in ECONOMY_TYPES
+         if (team, map_name, side, kind) not in present),
+        None,
+    )
+    assert candidate is not None, "expected a team/map/side with no rounds of at least one type"
+
+    team, map_name, side, kind = candidate
+    assert team_rounds(team, map_name, side, kind).empty
+    at = _run(**{"Team": team, "Map": map_name, "Side": side, "Round type": kind})
+
+    assert not at.exception, at.exception
+    type_label = {"pistol": "pistol rounds", "eco": "eco rounds", "force": "force buys", "full": "full buys"}[kind]
+    assert any("no rounds of type" in message.value.lower() and type_label in message.value.lower() for message in at.info)
+
+
 def test_operator_time_windows_render():
     for window in ["20-40s", "40s+"]:
         at = _run(**{"Round time": window})

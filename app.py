@@ -138,6 +138,8 @@ html(f'<div class="herowrap"><div><div class="eyebrow">{"Self-scout" if mode == 
      f'<div class="fact"><div class="k">Latest map</div><div class="v">{latest}</div></div></div></div>')
 if 0 < n_maps < 3:
     st.warning("Fewer than 3 maps in the data. Read these as hints rather than habits.")
+if team_r.empty:
+    st.info(f"No rounds of type {scope.lower()} for this team on this map and side.")
 
 tab_report, tab_util, tab_op, tab_check, tab_about = st.tabs(["Report", "Utility", "Operator", "Track record", "About the data"])
 
@@ -199,9 +201,10 @@ with tab_op:
     w_name = st.columns([1, 4])[0].selectbox("Round time", ["0-20s", "20-40s", "40s+"], key="op_window")
     op_w = operator_profile(team_id, map_name, side, window=TIME_WINDOWS[w_name], economy=economy)
     a, b, c = st.columns(3, gap="large")
-    stat(a, "Rounds with an Operator", f"{op_w.op_rounds}/{op_w.rounds_total}", f"{op_w.buy_rate:.0%} of non-pistol rounds")
+    op_detail = f"{op_w.buy_rate:.0%} of non-pistol rounds" if op_w.rounds_total else "No non-pistol rounds in this sample."
+    stat(a, "Rounds with an Operator", f"{op_w.op_rounds}/{op_w.rounds_total}", op_detail)
     stat(b, "Main holder", op_w.holders[0][0] if op_w.holders else "—",
-         f"{op_w.holders[0][1] / op_w.op_rounds:.0%} of those rounds" if op_w.holders else "")
+         f"{op_w.holders[0][1] / op_w.op_rounds:.0%} of those rounds" if op_w.holders and op_w.op_rounds else "")
     stat(c, "Operator kills", str(len(op_w.kills)),
          f"median {op_w.kills['t'].median():.0f}s into the round" if len(op_w.kills) else "")
     l2, r2 = st.columns(2, gap="large")
@@ -235,10 +238,16 @@ with tab_check:
         strong = bt[bt["forecast"] >= 0.6]
         m1, m2, m3 = st.columns(3, gap="large")
         stat(m1, "Forecasts checked", f"{len(bt):,}", f"{bt['team_id'].nunique()} teams · {bt['map'].nunique()} maps")
-        stat(m2, "Strong habits seen again", f"{(strong['observed'] > 0).mean():.0%}",
-             f"{len(strong):,} forecasts of 60%+, seen in {strong['observed'].mean():.0%} of rounds on average")
-        stat(m3, "Less error than a league guess", f"{1 - brier['f'] / brier['lg']:.0%}",
-             f"raw past rate alone: {1 - brier['raw'] / brier['lg']:.0%}")
+        strong_rate = f"{(strong['observed'] > 0).mean():.0%}" if not strong.empty else "—"
+        strong_detail = (f"{len(strong):,} forecasts of 60%+, seen in {strong['observed'].mean():.0%} of rounds on average"
+                         if not strong.empty else "No forecasts of 60%+ in this sample.")
+        stat(m2, "Strong habits seen again", strong_rate, strong_detail)
+        if pd.notna(brier["lg"]) and brier["lg"] > 0:
+            forecast_gain = f"{1 - brier['f'] / brier['lg']:.0%}" if pd.notna(brier["f"]) else "—"
+            raw_gain = f"{1 - brier['raw'] / brier['lg']:.0%}" if pd.notna(brier["raw"]) else "—"
+        else:
+            forecast_gain = raw_gain = "—"
+        stat(m3, "Less error than a league guess", forecast_gain, f"raw past rate alone: {raw_gain}")
         bins = pd.cut(bt["forecast"], [0, 0.2, 0.4, 0.6, 0.8, 1.0001], labels=["0–20%", "20–40%", "40–60%", "60–80%", "80–100%"], include_lowest=True)
         cal = bt.groupby(bins, observed=True).agg(n=("observed", "size"), f=("forecast", "mean"), o=("observed", "mean"), r=("predicted", "mean"))
         section("Calibration")

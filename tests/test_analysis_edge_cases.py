@@ -39,3 +39,18 @@ def test_operator_profile_falls_back_to_player_id_when_name_is_missing(monkeypat
     assert profile.holders == [("player-1", 3)]
     assert profile.spots[0].label == "player-1"
     assert "player-1" in profile.sentences("Team")[0]
+
+
+def test_backtest_summary_handles_empty_samples_without_nan():
+    from c9scout.backtest import summary
+
+    assert "No backtest results" in summary(pd.DataFrame())
+    report = summary(pd.DataFrame([{
+        "observed": 0.0, "test_rounds": 5, "predicted": 0.4, "baseline": float("nan"),
+        "team_id": "team-1", "map": "ascent",
+    }]))
+
+    assert "no spots met the 60% past-round threshold" in report
+    assert "correlation predicted vs next map: unavailable" in report
+    assert "'average team' guess: unavailable" in report
+    assert "nan" not in report.lower()
